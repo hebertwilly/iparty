@@ -7,6 +7,7 @@ import ClientDashboard from "../pages/client/ClientDashboard";
 import CompanyDashboard from "../pages/company/CompanyDashboard";
 import CompanyProfile from "../pages/company/CompanyProfile";
 import CompanyProducts from "../pages/company/CompanyProducts";
+import CreateProduct from "../pages/company/CreateProduct";
 import AuthGuard from "./guards/AuthGuard";
 
 export default function AppRoutes() {
@@ -53,6 +54,15 @@ export default function AppRoutes() {
           element={
             <AuthGuard allowedRoles={["company"]}>
               <CompanyProducts />
+            </AuthGuard>
+          }
+        />
+
+        <Route
+          path="/empresa/produtos/novo"
+          element={
+            <AuthGuard allowedRoles={["company"]}>
+              <CreateProduct />
             </AuthGuard>
           }
         />

@@ -28,9 +28,20 @@ const pricingSchema = z
     }
   );
 
+const mediaItemSchema = z.object({
+  url: z.string().url(),
+
+  publicId: z.string(),
+});
+
 const mediaSchema = z.object({
-  images: z.array(z.string()).max(5, "Máximo de 5 imagens."),
-  videos: z.array(z.string()).max(2, "Máximo de 2 vídeos."),
+  images: z
+    .array(mediaItemSchema)
+    .max(5, "Máximo de 5 imagens."),
+
+  videos: z
+    .array(mediaItemSchema)
+    .max(2, "Máximo de 2 vídeos."),
 });
 
 const availabilitySchema = z.object({

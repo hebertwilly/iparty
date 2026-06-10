@@ -14,6 +14,8 @@ import { createProduct } from "../../services/products/productService";
 import { createProductSchema } from "../../schemas/productSchema";
 import { handleFirebaseError } from "../../utils/errors/handleFirebaseError";
 import { COMPANY_CATEGORIES } from "../../utils/constants/companyCategories";
+import { uploadImage } from "../../services/media/cloudinaryService";
+import { MEDIA_LIMITS } from "../../utils/constants/mediaLimits";
 
 const inputClass =
   "w-full min-h-[40px] bg-[#242424] border border-[#C39F20]/30 rounded-lg px-3 text-sm text-white outline-none focus:border-[#C39F20]";
@@ -48,6 +50,8 @@ export default function CreateProduct() {
       images: [],
       videos: [],
     },
+
+    imageFiles: [],
 
     availability: {
       requiresBookingDate: false,
@@ -203,33 +207,102 @@ export default function CreateProduct() {
     }));
   };
 
+  const handleImageSelection = (event) => {
+    const files = Array.from(event.target.files);
+
+    const totalImages =
+      formData.imageFiles.length + files.length;
+
+    if (totalImages > MEDIA_LIMITS.maxImages) {
+      setError(
+        `Máximo de ${MEDIA_LIMITS.maxImages} imagens.`
+      );
+      return;
+    }
+
+    setFormData((prev) => ({
+      ...prev,
+      imageFiles: [
+        ...prev.imageFiles,
+        ...files,
+      ],
+    }));
+  };
+
+  const handleRemoveImage = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      imageFiles: prev.imageFiles.filter(
+        (_, currentIndex) =>
+          currentIndex !== index
+      ),
+    }));
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     try {
       setSaving(true);
       setError("");
+      
+      if (formData.imageFiles.length === 0) {
+        setError("Adicione pelo menos uma imagem.");
+        setSaving(false);
+        return;
+      }
 
       const normalizedData = {
-        ...formData,
+        title: formData.title,
+        description: formData.description,
+
+        categories: formData.categories,
+
         pricing: {
           ...formData.pricing,
           value: formData.pricing.showPrice
             ? Number(formData.pricing.value)
             : null,
         },
+
+        pricingNotes: formData.pricingNotes,
+
+        availability: formData.availability,
+
+        isActive: formData.isActive,
+
+        media: {
+          images: [],
+          videos: [],
+        },
       };
 
-      const validatedData = createProductSchema.parse(normalizedData);
+      const validatedData =
+        createProductSchema.parse(normalizedData);
 
-      await createProduct(authUser.uid, validatedData);
+      const uploadedImages = await Promise.all(
+        formData.imageFiles.map((imageFile) =>
+          uploadImage(imageFile)
+        )
+      );
+
+      validatedData.media.images =
+        uploadedImages;
+
+      await createProduct(
+        authUser.uid,
+        validatedData
+      );
 
       navigate("/empresa/produtos");
     } catch (err) {
       console.error(err);
 
       if (err instanceof ZodError) {
-        setError(err.issues[0]?.message || "Verifique os dados informados.");
+        setError(
+          err.issues[0]?.message ||
+            "Verifique os dados informados."
+        );
         return;
       }
 
@@ -430,6 +503,92 @@ export default function CreateProduct() {
               className={`${inputClass} h-auto resize-none py-3`}
             />
           </FormGroup>
+        </div>
+
+        <SectionTitle title="Imagens" />
+        <div className="space-y-4 mb-8">
+          <div className="space-y-4">
+            <div
+              className="
+                border-2
+                border-dashed
+                border-[#C39F20]/40
+                rounded-2xl
+                p-8
+                text-center
+                hover:border-[#C39F20]
+                transition
+              "
+            >
+              <input
+                id="product-images"
+                type="file"
+                multiple
+                accept="image/*"
+                onChange={handleImageSelection}
+                className="hidden"
+              />
+
+              <label
+                htmlFor="product-images"
+                className="cursor-pointer block"
+              >
+                <div className="flex flex-col items-center gap-3">
+                  <div className="w-14 h-14 rounded-full border border-[#C39F20]/40 flex items-center justify-center">
+                    <Plus size={24} />
+                  </div>
+
+                  <span className="font-bold text-white">
+                    Adicionar imagens
+                  </span>
+
+                  <span className="text-sm text-gray-400">
+                    Clique para selecionar até 5 imagens
+                  </span>
+
+                  <span className="text-xs text-[#C39F20]">
+                    {formData.imageFiles.length}/5 imagens
+                  </span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          {formData.imageFiles.length > 0 && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {formData.imageFiles.map((file, index) => (
+                <div
+                  key={index}
+                  className="
+                    relative
+                    overflow-hidden
+                    rounded-2xl
+                    border
+                    border-[#C39F20]/20
+                  "
+                >
+                  <img
+                    src={URL.createObjectURL(file)}
+                    alt=""
+                    className="
+                      w-full
+                      h-[180px]
+                      object-cover
+                    "
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleRemoveImage(index)
+                    }
+                    className="absolute top-2 right-2 w-8 h-8 rounded-full bg-red-500 text-white font-bold hover:bg-red-600 transition"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <SectionTitle title="Disponibilidade" />

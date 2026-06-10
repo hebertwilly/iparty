@@ -1,6 +1,7 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -86,6 +87,12 @@ export const updateProduct = async (productId, data) => {
     isActive: data.isActive,
     updatedAt: serverTimestamp(),
   });
+};
+
+export const deleteProduct = async (productId) => {
+  const productRef = doc(db, "products", productId);
+
+  await deleteDoc(productRef);
 };
 
 export const toggleProductStatus = async (productId, isActive) => {

@@ -10,6 +10,7 @@ import {
 
 import { useAuth } from "../../contexts/AuthContext";
 import { useCompany } from "../../hooks/useCompany";
+import CompanyHeader from "../../components/layout/CompanyHeader";
 
 export default function CompanyDashboard() {
   const { authUser, userData, logout } = useAuth();
@@ -17,20 +18,8 @@ export default function CompanyDashboard() {
   const { company, loadingCompany } = useCompany(authUser?.uid);
 
   return (
-    <main className="min-h-screen bg-[#111111] text-white">
-      <header className="h-[56px] border-b border-[#C39F20]/20 bg-[#101010] px-6 flex items-center justify-between">
-        <Link to="/empresa/dashboard" className="gold-text text-lg">
-          I PARTY
-        </Link>
-
-        <button
-          onClick={logout}
-          className="flex items-center gap-2 text-[#C39F20]"
-        >
-          <UserCircle size={22} />
-          Sair
-        </button>
-      </header>
+    <main className="min-h-screen bg-[#000000] text-white">
+      <CompanyHeader showSearch={false} />
 
       <section className="max-w-6xl mx-auto px-7 py-8">
         <div className="mb-8">
@@ -75,7 +64,7 @@ export default function CompanyDashboard() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <section className="card-dark border border-white/10 rounded-2xl p-6">
+              <section className="card-dark border border-[#C39F20]/40 rounded-2xl p-6">
                 <h2 className="text-xl font-bold mb-4">
                   Ações rápidas
                 </h2>
@@ -107,7 +96,7 @@ export default function CompanyDashboard() {
                 </div>
               </section>
 
-              <section className="card-dark border border-white/10 rounded-2xl p-6">
+              <section className="card-dark border border-[#C39F20]/40 rounded-2xl p-6">
                 <h2 className="text-xl font-bold mb-4">
                   Status do perfil
                 </h2>
@@ -124,7 +113,7 @@ export default function CompanyDashboard() {
 
 function DashboardCard({ icon, title, value, description }) {
   return (
-    <div className="card-dark border border-white/10 rounded-2xl p-6">
+    <div className="card-dark border border-[#C39F20]/40 rounded-2xl p-6">
       <div className="text-[#C39F20] mb-4">{icon}</div>
 
       <p className="text-gray-400 text-sm">{title}</p>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import {
+  deleteProduct,
   getProductsByCompany,
   toggleProductStatus,
 } from "../services/products/productService";
@@ -31,6 +32,11 @@ export function useProducts(companyId) {
     await loadProducts();
   };
 
+  const removeProduct = async (productId) => {
+    await deleteProduct(productId);
+    await loadProducts();
+  };
+
   useEffect(() => {
     if (!companyId) {
       setLoadingProducts(false);
@@ -46,5 +52,6 @@ export function useProducts(companyId) {
     productsError,
     refreshProducts: loadProducts,
     changeProductStatus,
+    removeProduct,
   };
 }

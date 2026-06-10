@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import {
   getCompanyById,
   updateCompany,
+  updateCompanyCover,
+  updateCompanyLogo,
 } from "../services/companies/companyService";
 
 export function useCompany(uid) {
@@ -31,6 +33,16 @@ export function useCompany(uid) {
     await loadCompany();
   };
 
+  const saveCompanyCover = async (coverImageUrl) => {
+    await updateCompanyCover(uid, coverImageUrl);
+    await loadCompany();
+  };
+
+  const saveCompanyLogo = async (logoUrl) => {
+    await updateCompanyLogo(uid, logoUrl);
+    await loadCompany();
+  };
+
   useEffect(() => {
     if (!uid) {
       setLoadingCompany(false);
@@ -46,5 +58,7 @@ export function useCompany(uid) {
     companyError,
     saveCompany,
     refreshCompany: loadCompany,
+    saveCompanyCover,
+    saveCompanyLogo,
   };
 }

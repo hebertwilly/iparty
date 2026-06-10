@@ -15,6 +15,8 @@ import { updateCompanySchema } from "../../schemas/companySchema";
 import { handleFirebaseError } from "../../utils/errors/handleFirebaseError";
 import { getAddressByCep } from "../../services/cep/cepService";
 import { COMPANY_CATEGORIES } from "../../utils/constants/companyCategories";
+import { uploadImage } from "../../services/media/cloudinaryService";
+import CompanyHeader from "../../components/layout/CompanyHeader";
 
 export default function CompanyProfile() {
   const { authUser, logout } = useAuth();
@@ -24,6 +26,8 @@ export default function CompanyProfile() {
     loadingCompany,
     companyError,
     saveCompany,
+    saveCompanyCover,
+    saveCompanyLogo,
   } = useCompany(authUser?.uid);
 
   const [formData, setFormData] = useState(null);
@@ -32,6 +36,8 @@ export default function CompanyProfile() {
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
   const categoryDropdownRef = useRef(null);
 
   useEffect(() => {
@@ -224,6 +230,46 @@ export default function CompanyProfile() {
     });
   };
 
+  const handleCoverUpload = async (event) => {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    try {
+      setUploadingCover(true);
+      setError("");
+
+      const uploaded = await uploadImage(file);
+
+      await saveCompanyCover(uploaded);
+    } catch (err) {
+      console.error(err);
+      setError("Não foi possível enviar a imagem de capa.");
+    } finally {
+      setUploadingCover(false);
+    }
+  };
+
+  const handleLogoUpload = async (event) => {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    try {
+      setUploadingLogo(true);
+      setError("");
+
+      const uploaded = await uploadImage(file);
+
+      await saveCompanyLogo(uploaded);
+    } catch (err) {
+      console.error(err);
+      setError("Não foi possível enviar a foto da empresa.");
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -276,68 +322,99 @@ export default function CompanyProfile() {
   }
 
   return (
-    <main className="min-h-screen bg-[#111111] text-white">
-      <header className="h-[56px] border-b border-[#C39F20]/20 bg-[#101010] px-6 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            className="text-[#C39F20] text-xl"
-            aria-label="Abrir menu"
-          >
-            ☰
-          </button>
+    <main className="min-h-screen bg-[#000000] text-white">
+      <CompanyHeader showSearch={false} />
 
-          <Link to="/empresa/dashboard" className="gold-text text-lg">
-            I PARTY
-          </Link>
+      <section className="max-w-6xl mx-auto px-6 pt-8">
+        <div className="relative h-[220px] rounded-2xl overflow-hidden bg-[#111111] border border-white/10 flex items-center justify-center">
+          {company?.coverImageUrl?.url ? (
+            <img
+              src={company.coverImageUrl.url}
+              alt="Capa da empresa"
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <label
+              htmlFor="cover-upload"
+              className="cursor-pointer text-center text-gray-400"
+            >
+              <span className="text-[#C39F20] font-bold">
+                + Adicione uma foto de capa
+              </span>
+            </label>
+          )}
+
+          <input
+            id="cover-upload"
+            type="file"
+            accept="image/*"
+            onChange={handleCoverUpload}
+            className="hidden"
+          />
+
+          {company?.coverImageUrl?.url && (
+            <label
+              htmlFor="cover-upload"
+              className="absolute right-5 bottom-5 cursor-pointer rounded-lg bg-black/70 border border-[#C39F20]/40 px-4 py-2 text-sm text-[#C39F20]"
+            >
+              {uploadingCover ? "Enviando..." : "Alterar capa"}
+            </label>
+          )}
         </div>
 
-        <div className="flex items-center gap-4">
-          <button className="w-9 h-9 rounded-full border border-[#C39F20]/40 flex items-center justify-center text-[#C39F20]">
-            <Bell size={18} />
-          </button>
+        <div className="relative -mt-10 flex items-end justify-between px-6">
+          <div className="flex items-end gap-5">
+            <div className="relative w-[96px] h-[96px] rounded-full border-2 border-[#C39F20] bg-black overflow-hidden flex items-center justify-center">
+              {company?.logoUrl?.url ? (
+                <img
+                  src={company.logoUrl.url}
+                  alt="Logo da empresa"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="text-[#C39F20] text-3xl">
+                  <House size={36} />
+                </span>
+              )}
 
-          <button
-            onClick={logout}
-            className="w-9 h-9 rounded-full border border-[#C39F20]/40 flex items-center justify-center text-[#C39F20]"
-            title="Sair"
-          >
-            <UserCircle size={19} />
-          </button>
-        </div>
-      </header>
+              <input
+                id="logo-upload"
+                type="file"
+                accept="image/*"
+                onChange={handleLogoUpload}
+                className="hidden"
+              />
 
-      <section className="border-b border-[#C39F20]/20 bg-[#18160d] px-7 py-8">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <div className="flex items-center gap-5">
-            <div className="relative w-[80px] h-[80px] rounded-2xl border-2 border-[#C39F20]/70 flex items-center justify-center text-[#C39F20]">
-              <House size={36} />
-
-              <button
-                type="button"
-                className="absolute -right-2 -bottom-2 w-7 h-7 rounded-full bg-[#D4AF37] text-black flex items-center justify-center"
+              <label
+                htmlFor="logo-upload"
+                className="absolute right-1 bottom-1 w-8 h-8 rounded-full bg-[#C39F20] text-black flex items-center justify-center cursor-pointer text-sm font-bold"
               >
-                <Camera size={15} weight="bold" />
-              </button>
+                {uploadingLogo ? "..." : <Camera size={15} weight="bold" />}
+              </label>
             </div>
 
-            <div>
-              <h1 className="text-2xl font-bold">
+            <div className="pb-2">
+              <h1 className="text-2xl bg-black/70 pr-[5px] pl-[5px] font-black rounded-lg">
                 {formData.companyName}
               </h1>
 
-              <p className="gold-text text-sm">
-                {selectedCategoriesLabels.length > 0
-                  ? selectedCategoriesLabels.join(" · ")
-                  : "Sem categorias"}
+              <p className="text-[#C39F20] ml-[5px] text-sm">
+                {selectedCategoriesLabels.join(" · ")}
               </p>
 
-              <p className="text-sm text-gray-300 mt-1">
-                <span className="gold-text">★</span>{" "}
-                {company.ratingAverage || 0} · Perfil ativo
+              <p className="text-sm text-gray-300 mt-1 ml-[5px]">
+                <span className="text-[#C39F20]">★</span>{" "}
+                {company?.ratingAverage || 0} · Perfil ativo
               </p>
             </div>
           </div>
+
+          <Link
+            to="/empresa/galeria"
+            className="mb-4 text-[#C39F20] text-xl font-bold hover:opacity-70 transition"
+          >
+            Acessar Galeria
+          </Link>
         </div>
       </section>
 
@@ -367,7 +444,7 @@ export default function CompanyProfile() {
           </FormGroup>
 
           <FormGroup label="Categorias">
-            <div ref={categoryDropdownRef} className="relative bg-[#242424] border border-[#C39F20]/30 rounded-lg p-3">
+            <div ref={categoryDropdownRef} className="relative border border-[#C39F20] rounded-full p-3">
               <div className="flex flex-wrap gap-2">
                 {formData.categories.length > 0 ? (
                   formData.categories.map((categoryValue) => {
@@ -597,4 +674,4 @@ function FormGroup({ label, children, className = "" }) {
 }
 
 const inputClass =
-  "w-full min-h-[36px] bg-[#242424] border border-[#C39F20]/30 rounded-lg px-3 text-sm text-white outline-none focus:border-[#C39F20]";
+  "w-full min-h-[36px] border border-[#C39F20] rounded-[20px] px-3 text-sm text-white outline-none focus:border-[#C39F20]";

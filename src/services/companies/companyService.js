@@ -83,3 +83,21 @@ export const updateCompany = async (uid, data) => {
 
   await updateDoc(companyRef, allowedData);
 };
+
+export const updateCompanyCover = async (uid, coverImageUrl) => {
+  const companyRef = doc(db, "companies", uid);
+
+  await updateDoc(companyRef, {
+    coverImageUrl,
+    updatedAt: serverTimestamp(),
+  });
+};
+
+export const updateCompanyLogo = async (uid, logoUrl) => {
+  const companyRef = doc(db, "companies", uid);
+
+  await updateDoc(companyRef, {
+    logoUrl,
+    updatedAt: serverTimestamp(),
+  });
+};

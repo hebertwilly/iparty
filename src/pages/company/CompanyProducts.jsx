@@ -195,14 +195,6 @@ function ProductListItem({ product, onToggleStatus, onDelete }) {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            className="h-9 px-4 cursor-pointer border border-[#C39F20]/30 rounded-lg text-sm flex items-center justify-center gap-2 hover:bg-[#C39F20] hover:text-black transition"
-          >
-            <Eye size={15} />
-            Visualizar
-          </button>
-
           <Link
             to={`/empresa/produtos/${product.id}/editar`}
             className="h-9 px-4 border border-[#C39F20]/30 rounded-lg text-sm flex items-center justify-center gap-2 hover:bg-[#C39F20] hover:text-black transition"

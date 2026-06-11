@@ -5,6 +5,8 @@ import {
   updateCompany,
   updateCompanyCover,
   updateCompanyLogo,
+  addCompanyGalleryImages,
+  removeCompanyGalleryImage,
 } from "../services/companies/companyService";
 
 export function useCompany(uid) {
@@ -43,6 +45,16 @@ export function useCompany(uid) {
     await loadCompany();
   };
 
+  const saveGalleryImages = async (images) => {
+    await addCompanyGalleryImages(uid, images);
+    await loadCompany();
+  };
+
+  const deleteGalleryImage = async (publicId) => {
+    await removeCompanyGalleryImage(uid, publicId);
+    await loadCompany();
+  };
+
   useEffect(() => {
     if (!uid) {
       setLoadingCompany(false);
@@ -60,5 +72,7 @@ export function useCompany(uid) {
     refreshCompany: loadCompany,
     saveCompanyCover,
     saveCompanyLogo,
+    saveGalleryImages,
+    deleteGalleryImage,
   };
 }

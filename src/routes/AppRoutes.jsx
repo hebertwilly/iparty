@@ -8,6 +8,8 @@ import CompanyDashboard from "../pages/company/CompanyDashboard";
 import CompanyProfile from "../pages/company/CompanyProfile";
 import CompanyProducts from "../pages/company/CompanyProducts";
 import CreateProduct from "../pages/company/CreateProduct";
+import CompanyGallery from "../pages/company/CompanyGallery";
+import EditProduct from "../pages/company/EditProduct";
 import AuthGuard from "./guards/AuthGuard";
 
 export default function AppRoutes() {
@@ -66,6 +68,25 @@ export default function AppRoutes() {
             </AuthGuard>
           }
         />
+
+        <Route
+          path="/empresa/galeria"
+          element={
+            <AuthGuard allowedRoles={["company"]}>
+              <CompanyGallery />
+            </AuthGuard>
+          }
+        />
+
+        <Route
+          path="/empresa/produtos/:productId/editar"
+          element={
+            <AuthGuard allowedRoles={["company"]}>
+              <EditProduct />
+            </AuthGuard>
+          }
+        />
+
       </Routes>
     </BrowserRouter>
   );

@@ -1,107 +1,131 @@
 import { Link } from "react-router-dom";
 import {
-  Buildings,
   ClipboardText,
   PencilSimple,
   Star,
+  Images,
   Storefront,
-  UserCircle,
+  WhatsappLogo,
 } from "@phosphor-icons/react";
 
 import { useAuth } from "../../contexts/AuthContext";
 import { useCompany } from "../../hooks/useCompany";
+import { useProducts } from "../../hooks/useProducts";
 import CompanyHeader from "../../components/layout/CompanyHeader";
 
 export default function CompanyDashboard() {
-  const { authUser, userData, logout } = useAuth();
+  const { authUser, userData } = useAuth();
 
   const { company, loadingCompany } = useCompany(authUser?.uid);
+  const { products, loadingProducts } = useProducts(authUser?.uid);
+
+  const isLoading = loadingCompany || loadingProducts;
 
   return (
     <main className="min-h-screen bg-[#000000] text-white">
       <CompanyHeader showSearch={false} />
 
-      <section className="max-w-6xl mx-auto px-7 py-8">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-7 py-6 sm:py-8">
         <div className="mb-8">
           <p className="text-gray-400 text-sm">Painel da empresa</p>
 
-          <h1 className="text-3xl font-black mt-1">
-            Olá, {userData?.displayName || "empresa"}
+          <h1 className="text-2xl sm:text-3xl font-black mt-1">
+            Olá, {company?.companyName || userData?.displayName || "empresa"}
           </h1>
 
-          <p className="text-gray-400 mt-2">
-            Gerencie seu perfil, serviços e informações exibidas para os clientes.
+          <p className="text-gray-400 mt-2 max-w-2xl">
+            Gerencie seu perfil, produtos, galeria e informações exibidas para os clientes.
           </p>
         </div>
 
-        {loadingCompany ? (
+        {isLoading ? (
           <div className="card-dark border border-white/10 rounded-2xl p-6">
             Carregando informações da empresa...
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
               <DashboardCard
-                icon={<Buildings size={28} />}
-                title="Perfil da empresa"
-                value={company?.companyName || "Não informado"}
-                description="Atualize dados, endereço, descrição e redes sociais."
+                icon={<ClipboardText size={28} />}
+                title="Produtos"
+                value={products?.length || 0}
+                description="Produtos e serviços cadastrados."
+              />
+
+              <DashboardCard
+                icon={<Images size={28} />}
+                title="Galeria"
+                value={company?.gallery?.length || 0}
+                description="Fotos publicadas na galeria."
               />
 
               <DashboardCard
                 icon={<Star size={28} />}
                 title="Avaliação média"
                 value={company?.ratingAverage || 0}
-                description={`${company?.totalReviews || 0} avaliações recebidas`}
+                description={`${company?.totalReviews || 0} avaliações recebidas.`}
               />
 
               <DashboardCard
                 icon={<Storefront size={28} />}
                 title="Categorias"
                 value={company?.categories?.length || 0}
-                description="Categorias vinculadas ao seu perfil."
+                description="Categorias vinculadas ao perfil."
               />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <section className="card-dark border border-[#C39F20]/40 rounded-2xl p-6">
-                <h2 className="text-xl font-bold mb-4">
-                  Ações rápidas
-                </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">
+              <DashboardCard
+                icon={<WhatsappLogo size={28} />}
+                title="Cliques no WhatsApp"
+                value={company?.metrics?.whatsappClicks || 0}
+                description="Cliques para orçamento na página pública."
+              />
+
+              <DashboardCard
+                icon={<Storefront size={28} />}
+                title="Visualizações do perfil"
+                value={company?.metrics?.profileViews || 0}
+                description="Visitas recebidas no perfil público."
+              />
+
+              <DashboardCard
+                icon={<ClipboardText size={28} />}
+                title="Solicitações"
+                value={company?.metrics?.quoteRequests || 0}
+                description="Solicitações de orçamento registradas."
+              />
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+              <section className="card-dark border border-[#C39F20]/40 rounded-2xl p-4 sm:p-6 min-w-0">
+                <h2 className="text-xl font-bold mb-4">Ações rápidas</h2>
 
                 <div className="flex flex-col gap-3">
-                  <Link
+                  <QuickAction
                     to="/empresa/perfil"
-                    className="flex items-center justify-between rounded-xl border border-[#C39F20]/30 px-5 py-4 hover:bg-[#C39F20] hover:text-black transition"
-                  >
-                    <span className="flex items-center gap-3">
-                      <PencilSimple size={22} />
-                      Editar perfil da empresa
-                    </span>
+                    icon={<PencilSimple size={22} />}
+                    label="Editar perfil da empresa"
+                  />
 
-                    <span>→</span>
-                  </Link>
-
-                  <Link
+                  <QuickAction
                     to="/empresa/produtos"
-                    className="flex items-center justify-between rounded-xl border border-[#C39F20]/30 px-5 py-4 hover:bg-[#C39F20] hover:text-black transition"
-                  >
-                    <span className="flex items-center gap-3">
-                      <ClipboardText size={22} />
-                      Gerenciar serviços/produtos
-                    </span>
+                    icon={<ClipboardText size={22} />}
+                    label="Gerenciar serviços/produtos"
+                  />
 
-                    <span>→</span>
-                  </Link>
+                  <QuickAction
+                    to="/empresa/galeria"
+                    icon={<Images size={22} />}
+                    label="Galeria"
+                  />
                 </div>
               </section>
 
-              <section className="card-dark border border-[#C39F20]/40 rounded-2xl p-6">
-                <h2 className="text-xl font-bold mb-4">
-                  Status do perfil
-                </h2>
+              <section className="card-dark border border-[#C39F20]/40 rounded-2xl p-4 sm:p-6 min-w-0">
+                <h2 className="text-xl font-bold mb-4">Status do perfil</h2>
 
-                <ProfileStatus company={company} />
+                <ProfileStatus company={company} products={products} />
               </section>
             </div>
           </>
@@ -113,27 +137,47 @@ export default function CompanyDashboard() {
 
 function DashboardCard({ icon, title, value, description }) {
   return (
-    <div className="card-dark border border-[#C39F20]/40 rounded-2xl p-6">
+    <div className="card-dark border border-[#C39F20]/40 rounded-2xl p-4 sm:p-6 min-w-0">
       <div className="text-[#C39F20] mb-4">{icon}</div>
 
       <p className="text-gray-400 text-sm">{title}</p>
 
-      <h3 className="text-2xl font-black mt-1">
-        {value}
-      </h3>
+      <h3 className="text-2xl font-black mt-1 break-words">{value}</h3>
 
-      <p className="text-gray-500 text-sm mt-3">
-        {description}
-      </p>
+      <p className="text-gray-500 text-sm mt-3">{description}</p>
     </div>
   );
 }
 
-function ProfileStatus({ company }) {
+function QuickAction({ to, icon, label }) {
+  return (
+    <Link
+      to={to}
+      className="flex items-center justify-between gap-4 rounded-xl border border-[#C39F20]/30 px-4 sm:px-5 py-4 hover:bg-[#C39F20] hover:text-black transition"
+    >
+      <span className="flex items-center gap-3 min-w-0">
+        <span className="shrink-0">{icon}</span>
+        <span className="truncate">{label}</span>
+      </span>
+
+      <span className="shrink-0">→</span>
+    </Link>
+  );
+}
+
+function ProfileStatus({ company, products }) {
   const checks = [
     {
       label: "Dados básicos preenchidos",
       completed: !!company?.companyName && !!company?.categories?.length,
+    },
+    {
+      label: "Logo da empresa cadastrada",
+      completed: !!company?.logoUrl?.url,
+    },
+    {
+      label: "Capa da empresa cadastrada",
+      completed: !!company?.coverImageUrl?.url,
     },
     {
       label: "Endereço cadastrado",
@@ -143,16 +187,16 @@ function ProfileStatus({ company }) {
         !!company?.address?.street,
     },
     {
-      label: "Descrição cadastrada",
-      completed: !!company?.description,
-    },
-    {
       label: "Contato cadastrado",
       completed: !!company?.phone && !!company?.whatsapp,
     },
     {
-      label: "Redes sociais cadastradas",
-      completed: !!company?.instagram || !!company?.website,
+      label: "Primeiro produto cadastrado",
+      completed: products?.length > 0,
+    },
+    {
+      label: "Primeira foto na galeria",
+      completed: company?.gallery?.length > 0,
     },
   ];
 
@@ -168,16 +212,12 @@ function ProfileStatus({ company }) {
         {checks.map((item) => (
           <div
             key={item.label}
-            className="flex items-center justify-between text-sm"
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-sm"
           >
             <span className="text-gray-300">{item.label}</span>
 
             <span
-              className={
-                item.completed
-                  ? "text-green-400"
-                  : "text-yellow-400"
-              }
+              className={item.completed ? "text-green-400" : "text-yellow-400"}
             >
               {item.completed ? "Concluído" : "Pendente"}
             </span>

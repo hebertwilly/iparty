@@ -5,6 +5,7 @@ import {
   SignOut,
   UserCircle,
   House,
+  Images,
   ClipboardText,
   Storefront,
 } from "@phosphor-icons/react";
@@ -62,6 +63,12 @@ export default function CompanyHeader({
           to="/empresa/produtos"
           icon={<ClipboardText size={25} />}
           label="Produtos"
+        />
+
+        <NavButton
+          to="/empresa/galeria"
+          icon={<Images size={25} />}
+          label="Galeria"
         />
 
         <Link

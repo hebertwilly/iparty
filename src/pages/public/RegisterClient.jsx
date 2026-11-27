@@ -1,21 +1,25 @@
+import { useAuth } from "../../hooks/useAuth";
 
 import logo from "../../assets/images/logo.png";
 import Input from "../../components/common/Input";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
 import { registerClientSchema } from "../../schemas/clientSchema";
 import { handleFirebaseError } from "../../utils/errors/handleFirebaseError";
 import { register } from "../../services/auth/authService";
 import { createClientUser } from "../../services/users/userService";
+import { CART_AUTH_SEARCH, returnsToCart } from "../../utils/cartCheckout";
 
 
 export default function RegisterClient() {
   const navigate = useNavigate();
+  const fromCart = returnsToCart(useLocation().search);
+  const authSearch = fromCart ? CART_AUTH_SEARCH : "";
+  const { refreshUser } = useAuth();
 
   const [formData, setFormData] = useState({
     fullName: "",
-    document: "",
     email: "",
     phone: "",
     password: "",
@@ -51,13 +55,12 @@ export default function RegisterClient() {
       await createClientUser({
         uid: userCredential.user.uid,
         fullName: validatedData.fullName,
-        document: validatedData.document,
         phone: validatedData.phone,
         email: validatedData.email,
-        address: null,
       });
 
-      navigate("/cliente/dashboard");
+      await refreshUser();
+      navigate(fromCart ? "/carrinho" : "/cliente/dashboard", { replace: fromCart });
     } catch (err) {
       console.error(err);
 
@@ -74,10 +77,10 @@ export default function RegisterClient() {
 
   return (
     <main className="min-h-screen bg-black text-white px-4 py-6">
-      <header className="iparty-container h-[66px] rounded-2xl bg-[linear-gradient(90deg,#282828_0%,#282828_76%,#C39F20_100%)] flex items-center justify-between px-8">
-        <div className="flex items-center gap-10">
+      <header className="iparty-container h-[66px] rounded-2xl bg-[linear-gradient(90deg,#282828_0%,#282828_76%,#C39F20_100%)] flex items-center justify-between gap-3 px-3 sm:px-8">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-10">
           <Link to="/">
-            <img src={logo} alt="I Party" className="h-10 object-contain" />
+            <img src={logo} alt="I Party" className="h-7 sm:h-10 object-contain" />
           </Link>
 
           <Link
@@ -94,7 +97,7 @@ export default function RegisterClient() {
           </span>
 
           <Link
-            to="/login"
+            to={`/login${authSearch}`}
             className="border-2 gold-border gold-text rounded-full px-8 py-2 font-bold hover:bg-[#C39F20] hover:text-black transition"
           >
             Entrar
@@ -102,8 +105,8 @@ export default function RegisterClient() {
         </div>
 
         <Link
-          to="/login"
-          className="md:hidden border-2 gold-border gold-text rounded-full px-6 py-2 font-bold"
+          to={`/login${authSearch}`}
+          className="md:hidden border-2 gold-border gold-text rounded-full px-3 py-2 font-bold"
         >
           Entrar
         </Link>
@@ -118,27 +121,20 @@ export default function RegisterClient() {
             Cadastre-se
           </h1>
 
+          {fromCart && <Link to="/carrinho" className="mb-5 inline-block gold-text underline">Voltar ao carrinho</Link>}
+
           {error && (
             <div className="mb-5 rounded-lg border border-red-500/40 bg-red-500/10 text-red-400 px-4 py-3 text-sm">
               {error}
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
             <Input
               label="Nome (obrigatório)"
               name="fullName"
               placeholder="Nome"
               value={formData.fullName}
-              onChange={handleChange}
-              required
-            />
-
-            <Input
-              label="CPF"
-              name="document"
-              placeholder="Cpf"
-              value={formData.document}
               onChange={handleChange}
               required
             />
@@ -156,8 +152,8 @@ export default function RegisterClient() {
           />
 
           <div className="mt-5">
-            <label className="block text-[#6F6F6F] text-sm mb-2">
-              Insira seu número de telefone (obrigatório)
+            <label htmlFor="client-phone" className="block text-[#6F6F6F] text-sm mb-2">
+              Telefone (opcional)
             </label>
 
             <div className="flex h-[46px] border border-[#C39F20] rounded-xl overflow-hidden">
@@ -166,13 +162,13 @@ export default function RegisterClient() {
               </span>
 
               <input
-                type="text"
+                id="client-phone"
+                type="tel"
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
                 placeholder="Número de telefone"
-                required
-                className="flex-1 bg-black px-5 text-[#C39F20] placeholder:text-[#C39F20] outline-none"
+                className="min-w-0 flex-1 bg-black px-5 text-[#C39F20] placeholder:text-[#C39F20] outline-none"
               />
             </div>
           </div>

@@ -5,7 +5,7 @@ import {
   signOut,
 } from "firebase/auth";
 
-import { auth } from "../../firebase/config";
+import { auth } from "../../firebase/auth";
 
 export const register = async (email, password) => {
   return await createUserWithEmailAndPassword(

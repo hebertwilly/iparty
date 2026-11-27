@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   getCompanyById,
@@ -10,25 +10,22 @@ import {
 } from "../services/companies/companyService";
 
 export function useCompany(uid) {
-  const [company, setCompany] = useState(null);
-  const [loadingCompany, setLoadingCompany] = useState(true);
-  const [companyError, setCompanyError] = useState("");
-
-  const loadCompany = async () => {
+  const [result, setResult] = useState(null);
+  const ownerRef = useRef(uid);
+  useEffect(() => { ownerRef.current = uid; }, [uid]);
+  const company = result?.key === uid ? result.data : null;
+  const loadingCompany = !!uid && result?.key !== uid;
+  const companyError = result?.key === uid ? result.error : "";
+  const loadCompany = useCallback(async () => {
+    if (!uid) return;
     try {
-      setCompanyError("");
-      setLoadingCompany(true);
-
       const data = await getCompanyById(uid);
-
-      setCompany(data);
+      if (ownerRef.current === uid) setResult({ key: uid, data, error: "" });
     } catch (error) {
-      console.error(error);
-      setCompanyError("Não foi possível carregar os dados da empresa.");
-    } finally {
-      setLoadingCompany(false);
+      console.error(error.code);
+      if (ownerRef.current === uid) setResult({ key: uid, data: null, error: "Não foi possível carregar os dados da empresa." });
     }
-  };
+  }, [uid]);
 
   const saveCompany = async (data) => {
     await updateCompany(uid, data);
@@ -56,12 +53,15 @@ export function useCompany(uid) {
   };
 
   useEffect(() => {
-    if (!uid) {
-      setLoadingCompany(false);
-      return;
-    }
-
-    loadCompany();
+    let cancelled = false;
+    if (!uid) return;
+    getCompanyById(uid).then(data => {
+      if (!cancelled) setResult({ key: uid, data, error: "" });
+    }).catch(error => {
+      console.error(error.code);
+      if (!cancelled) setResult({ key: uid, data: null, error: "Não foi possível carregar os dados da empresa." });
+    });
+    return () => { cancelled = true; };
   }, [uid]);
 
   return {

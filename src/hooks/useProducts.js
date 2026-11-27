@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   deleteProduct,
@@ -7,25 +7,22 @@ import {
 } from "../services/products/productService";
 
 export function useProducts(companyId) {
-  const [products, setProducts] = useState([]);
-  const [loadingProducts, setLoadingProducts] = useState(true);
-  const [productsError, setProductsError] = useState("");
-
-  const loadProducts = async () => {
+  const [result, setResult] = useState(null);
+  const ownerRef = useRef(companyId);
+  useEffect(() => { ownerRef.current = companyId; }, [companyId]);
+  const products = result?.key === companyId ? result.data : [];
+  const loadingProducts = !!companyId && result?.key !== companyId;
+  const productsError = result?.key === companyId ? result.error : "";
+  const loadProducts = useCallback(async () => {
+    if (!companyId) return;
     try {
-      setProductsError("");
-      setLoadingProducts(true);
-
       const data = await getProductsByCompany(companyId);
-
-      setProducts(data);
+      if (ownerRef.current === companyId) setResult({ key: companyId, data, error: "" });
     } catch (error) {
-      console.error(error);
-      setProductsError("Não foi possível carregar os produtos e serviços.");
-    } finally {
-      setLoadingProducts(false);
+      console.error(error.code);
+      if (ownerRef.current === companyId) setResult({ key: companyId, data: [], error: "Não foi possível carregar os produtos e serviços." });
     }
-  };
+  }, [companyId]);
 
   const changeProductStatus = async (productId, isActive) => {
     await toggleProductStatus(productId, isActive);
@@ -38,12 +35,15 @@ export function useProducts(companyId) {
   };
 
   useEffect(() => {
-    if (!companyId) {
-      setLoadingProducts(false);
-      return;
-    }
-
-    loadProducts();
+    let cancelled = false;
+    if (!companyId) return;
+    getProductsByCompany(companyId).then(data => {
+      if (!cancelled) setResult({ key: companyId, data, error: "" });
+    }).catch(error => {
+      console.error(error.code);
+      if (!cancelled) setResult({ key: companyId, data: [], error: "Não foi possível carregar os produtos e serviços." });
+    });
+    return () => { cancelled = true; };
   }, [companyId]);
 
   return {

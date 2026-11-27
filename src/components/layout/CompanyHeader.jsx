@@ -1,17 +1,15 @@
 import { Link } from "react-router-dom";
 import {
-  List,
   MagnifyingGlass,
   SignOut,
   UserCircle,
   House,
   Images,
   ClipboardText,
-  Storefront,
 } from "@phosphor-icons/react";
 
 import logo from "../../assets/images/logo.png";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function CompanyHeader({
   searchValue = "",
@@ -22,7 +20,7 @@ export default function CompanyHeader({
   const { logout } = useAuth();
 
   return (
-    <header className="h-[118px] bg-[#0F0F0F] border-b border-[#C39F20]/10 px-14 flex items-center justify-between">
+    <header className="bg-[#0F0F0F] border-b border-[#C39F20]/10 px-5 py-5 flex flex-col gap-4 items-center justify-between md:h-[118px] md:flex-row md:px-14 md:py-0">
       <div className="flex items-center gap-10">
         <div className="flex items-center gap-5">
 
@@ -30,7 +28,7 @@ export default function CompanyHeader({
             <img
               src={logo}
               alt="I Party"
-              className="object-contain"
+              className="h-9 w-auto shrink-0 object-contain sm:h-10"
             />
           </Link>
         </div>

@@ -1,33 +1,44 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import LandingPage from "../pages/public/LandingPage";
-import Login from "../pages/public/Login";
-import RegisterClient from "../pages/public/RegisterClient";
-import RegisterCompany from "../pages/public/RegisterCompany";
-import ClientDashboard from "../pages/client/ClientDashboard";
-import CompanyDashboard from "../pages/company/CompanyDashboard";
-import CompanyProfile from "../pages/company/CompanyProfile";
-import CompanyProducts from "../pages/company/CompanyProducts";
-import CreateProduct from "../pages/company/CreateProduct";
-import CompanyGallery from "../pages/company/CompanyGallery";
-import EditProduct from "../pages/company/EditProduct";
+const ForgotPassword = lazy(() => import("../pages/public/ForgotPassword"));
+const Login = lazy(() => import("../pages/public/Login"));
+const RegisterClient = lazy(() => import("../pages/public/RegisterClient"));
+const RegisterCompany = lazy(() => import("../pages/public/RegisterCompany"));
+const CompanyPublicProfile = lazy(() => import("../pages/public/CompanyPublicProfile"));
+const Favorites = lazy(() => import("../pages/client/Favorites"));
+const CartPage = lazy(() => import("../pages/public/CartPage"));
+const ClientHome = lazy(() => import("../pages/client/ClientHome"));
+const CompanyDashboard = lazy(() => import("../pages/company/CompanyDashboard"));
+const CompanyProfile = lazy(() => import("../pages/company/CompanyProfile"));
+const CompanyProducts = lazy(() => import("../pages/company/CompanyProducts"));
+const CreateProduct = lazy(() => import("../pages/company/CreateProduct"));
+const CompanyGallery = lazy(() => import("../pages/company/CompanyGallery"));
+const EditProduct = lazy(() => import("../pages/company/EditProduct"));
 import AuthGuard from "./guards/AuthGuard";
 
 export default function AppRoutes() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<main role="status" className="flex min-h-screen items-center justify-center bg-black text-[#D4AF37]">Carregando página...</main>}>
       <Routes>
         {/* Rotas públicas */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/recuperar-senha" element={<ForgotPassword />} />
         <Route path="/cadastro/cliente" element={<RegisterClient />} />
         <Route path="/cadastro/empresa" element={<RegisterCompany />} />
+        <Route path="/empresas/:slug" element={<CompanyPublicProfile />} />
+        <Route path="/explorar" element={<ClientHome />} />
+        <Route path="/carrinho" element={<CartPage />} />
 
+        <Route path="/favoritos" element={<AuthGuard allowedRoles={["client"]}><Favorites /></AuthGuard>} />
         {/* Rotas privadas do cliente */}
         <Route
           path="/cliente/dashboard"
           element={
             <AuthGuard allowedRoles={["client"]}>
-              <ClientDashboard />
+              <ClientHome />
             </AuthGuard>
           }
         />
@@ -87,7 +98,9 @@ export default function AppRoutes() {
           }
         />
 
+        <Route path="*" element={<main className="min-h-screen bg-black p-10 text-white"><h1>Página não encontrada</h1><a className="text-[#D4AF37] underline" href="/explorar">Explorar empresas</a></main>} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

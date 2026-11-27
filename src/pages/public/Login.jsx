@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
 
 import logo from "../../assets/images/logo.png";
 
 import { login } from "../../services/auth/authService";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../hooks/useAuth";
 
 import { loginSchema } from "../../schemas/authSchema";
 import { handleFirebaseError } from "../../utils/errors/handleFirebaseError";
+import { CART_AUTH_SEARCH, returnsToCart } from "../../utils/cartCheckout";
 
 export default function Login() {
   const navigate = useNavigate();
+  const fromCart = returnsToCart(useLocation().search);
+  const authSearch = fromCart ? CART_AUTH_SEARCH : "";
 
   const { authUser, userData, loadingAuth } = useAuth();
 
@@ -27,13 +30,13 @@ export default function Login() {
     if (loadingAuth || !authUser || !userData?.role) return;
 
     if (userData.role === "client") {
-      navigate("/cliente/dashboard");
+      navigate(fromCart ? "/carrinho" : "/cliente/dashboard", { replace: fromCart });
     }
 
     if (userData.role === "company") {
       navigate("/empresa/dashboard");
     }
-  }, [authUser, userData, loadingAuth, navigate]);
+  }, [authUser, userData, loadingAuth, navigate, fromCart]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -81,7 +84,7 @@ export default function Login() {
           </span>
 
           <Link
-            to="/cadastro/cliente"
+            to={`/cadastro/cliente${authSearch}`}
             className="gold-text font-bold underline"
           >
             Conta cliente
@@ -97,7 +100,7 @@ export default function Login() {
 
         <div className="md:hidden flex items-center gap-4">
           <Link
-            to="/cadastro/cliente"
+            to={`/cadastro/cliente${authSearch}`}
             className="gold-text text-sm font-bold underline"
           >
             Cliente
@@ -143,6 +146,8 @@ export default function Login() {
               Entre ou Cadastre-se
             </h2>
 
+            {fromCart && <Link to="/carrinho" className="mb-6 inline-block gold-text underline">Voltar ao carrinho</Link>}
+
             {error && (
               <div className="mb-6 rounded-lg border border-red-500/40 bg-red-500/10 text-red-400 px-4 py-3 text-sm">
                 {error}
@@ -171,7 +176,7 @@ export default function Login() {
 
             <div className="flex justify-end mt-3 mb-8">
               <Link
-                to="/recuperar-senha"
+                to={`/recuperar-senha${authSearch}`}
                 className="gold-text text-[16px] hover:underline"
               >
                 Esqueceu a senha?

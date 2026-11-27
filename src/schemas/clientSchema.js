@@ -4,19 +4,14 @@ export const registerClientSchema = z
   .object({
     fullName: z
       .string()
+      .trim()
       .min(3, "Informe seu nome completo."),
-
-    document: z
-      .string()
-      .min(11, "Informe um CPF válido."),
 
     email: z
       .string()
       .email("Informe um e-mail válido."),
 
-    phone: z
-      .string()
-      .min(10, "Informe um telefone válido."),
+    phone: z.string().refine(value => !value || value.replace(/\D/g, "").length >= 10, "Informe um telefone válido.").optional(),
 
     password: z
       .string()

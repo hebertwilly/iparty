@@ -1,3 +1,4 @@
+import { useAuth } from "../../hooks/useAuth";
 import logo from "../../assets/images/logo.png";
 import Input from "../../components/common/Input";
 import { useState } from "react";
@@ -5,14 +6,14 @@ import { ZodError } from "zod";
 import { registerCompanySchema } from "../../schemas/companySchema";
 import { handleFirebaseError } from "../../utils/errors/handleFirebaseError";
 import { Link, useNavigate } from "react-router-dom";
-import { register } from "../../services/auth/authService";
-import { createCompanyUser } from "../../services/users/userService";
+import { login, register } from "../../services/auth/authService";
 import { createCompany } from "../../services/companies/companyService";
 import { getAddressByCep } from "../../services/cep/cepService";
 import { COMPANY_CATEGORIES } from "../../utils/constants/companyCategories";
 
 export default function RegisterCompany() {
   const navigate = useNavigate();
+  const { refreshUser } = useAuth();
 
   const [formData, setFormData] = useState({
     companyName: "",
@@ -90,19 +91,14 @@ export default function RegisterCompany() {
 
       const validatedData = registerCompanySchema.parse(formData);
 
-      const userCredential = await register(
-        validatedData.email,
-        validatedData.password
-      );
-
-      const uid = userCredential.user.uid;
-
-      await createCompanyUser({
-        uid,
-        companyName: validatedData.companyName,
-        email: validatedData.email,
-        phone: validatedData.phone,
-      });
+      let userCredential;
+      try {
+        userCredential = await register(validatedData.email, validatedData.password);
+      } catch (error) {
+        if (error.code !== "auth/email-already-in-use") throw error;
+        userCredential = await login(validatedData.email, validatedData.password);
+      }
+      const { uid, email } = userCredential.user;
 
       await createCompany({
         uid,
@@ -110,7 +106,7 @@ export default function RegisterCompany() {
         cnpj: validatedData.cnpj,
         phone: validatedData.phone,
         whatsapp: validatedData.phone,
-        email: validatedData.email,
+        email,
         categories: validatedData.categories,
         address: {
           zipCode: validatedData.zipCode,
@@ -121,9 +117,9 @@ export default function RegisterCompany() {
           state: validatedData.state,
           country: "Brasil",
         },
-        description: "",
       });
 
+      await refreshUser();
       navigate("/empresa/dashboard");
     } catch (err) {
       console.error(err);
@@ -141,10 +137,10 @@ export default function RegisterCompany() {
 
   return (
     <main className="min-h-screen bg-black text-white px-4 py-6">
-      <header className="iparty-container h-[66px] rounded-2xl bg-[linear-gradient(90deg,#282828_0%,#282828_76%,#C39F20_100%)] flex items-center justify-between px-8">
-        <div className="flex items-center gap-10">
+      <header className="iparty-container h-[66px] rounded-2xl bg-[linear-gradient(90deg,#282828_0%,#282828_76%,#C39F20_100%)] flex items-center justify-between gap-3 px-3 sm:px-8">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-10">
           <Link to="/">
-            <img src={logo} alt="I Party" className="h-10 object-contain" />
+            <img src={logo} alt="I Party" className="h-7 sm:h-10 object-contain" />
           </Link>
 
           <Link
@@ -170,7 +166,7 @@ export default function RegisterCompany() {
 
         <Link
           to="/login"
-          className="md:hidden border-2 gold-border gold-text rounded-full px-6 py-2 font-bold"
+          className="md:hidden border-2 gold-border gold-text rounded-full px-3 py-2 font-bold"
         >
           Entrar
         </Link>
@@ -260,9 +256,10 @@ export default function RegisterCompany() {
                 onChange={handleChange}
                 placeholder="Número de telefone"
                 required
-                className="flex-1 bg-black px-5 text-[#C39F20] placeholder:text-[#C39F20] outline-none"
+                className="min-w-0 flex-1 bg-black px-5 text-[#C39F20] placeholder:text-[#C39F20] outline-none"
               />
             </div>
+            <p className="mt-2 text-xs text-gray-400">Este número será usado como WhatsApp comercial para solicitações de orçamento.</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-5">

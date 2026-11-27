@@ -1,3 +1,4 @@
+import { useId } from "react";
 export default function Input({
   label,
   name,
@@ -10,13 +11,15 @@ export default function Input({
   className = "",
   maxLength,
 }) {
+  const id = useId();
   return (
     <div className={className}>
-      <label className="block text-[#6F6F6F] text-sm mb-2">
+      <label htmlFor={id} className="block text-[#6F6F6F] text-sm mb-2">
         {label}
       </label>
 
       <input
+        id={id}
         type={type}
         name={name}
         value={value}

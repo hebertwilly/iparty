@@ -28,11 +28,11 @@ const pricingSchema = z
     }
   );
 
-const mediaItemSchema = z.object({
+const mediaItemSchema = z.union([z.string().url(), z.object({
   url: z.string().url(),
 
   publicId: z.string(),
-});
+})]);
 
 const mediaSchema = z.object({
   images: z
@@ -52,7 +52,7 @@ const availabilitySchema = z.object({
 export const createProductSchema = z.object({
   title: z
     .string()
-    .min(3, "Informe o título do produto ou serviço."),
+    .min(3, "Informe o título do produto ou serviço.").max(200, "O título deve ter no máximo 200 caracteres."),
 
   description: z
     .string()
@@ -61,7 +61,7 @@ export const createProductSchema = z.object({
 
   categories: z
     .array(z.string())
-    .min(1, "Selecione pelo menos uma categoria."),
+    .min(1, "Selecione pelo menos uma categoria.").max(32),
 
   pricing: pricingSchema,
 

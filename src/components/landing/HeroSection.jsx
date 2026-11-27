@@ -29,6 +29,10 @@ export default function HeroSection() {
               produtos e serviços para sua festa.
             </p>
 
+            <Link to="/explorar" className="mt-6 inline-flex rounded-full bg-[#C39F20] px-7 py-3 font-bold text-black transition hover:bg-[#D4AF37]">
+              Explorar empresas
+            </Link>
+
             <button
               type="button"
               onClick={() =>

@@ -1,15 +1,15 @@
+import FormGroup from "../../components/common/FormGroup";
+import { getMediaUrl } from "../../utils/mediaUrl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ZodError } from "zod";
 import {
-  Bell,
   Camera,
   House,
   FloppyDisk,
-  UserCircle,
 } from "@phosphor-icons/react";
 
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../hooks/useAuth";
 import { useCompany } from "../../hooks/useCompany";
 import { updateCompanySchema } from "../../schemas/companySchema";
 import { handleFirebaseError } from "../../utils/errors/handleFirebaseError";
@@ -19,7 +19,7 @@ import { uploadImage } from "../../services/media/cloudinaryService";
 import CompanyHeader from "../../components/layout/CompanyHeader";
 
 export default function CompanyProfile() {
-  const { authUser, logout } = useAuth();
+  const { authUser } = useAuth();
 
   const {
     company,
@@ -30,7 +30,25 @@ export default function CompanyProfile() {
     saveCompanyLogo,
   } = useCompany(authUser?.uid);
 
-  const [formData, setFormData] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const formData = useMemo(() => draft ?? (company ? {
+      companyName: company.companyName || "",
+      phone: company.phone || "",
+      whatsapp: company.whatsapp || "",
+      categories: company.categories || [],
+      description: company.description || "",
+      instagram: company.instagram || "",
+      website: company.website || "",
+      address: {
+        zipCode: company.address?.zipCode || "",
+        street: company.address?.street || "",
+        number: company.address?.number || "",
+        neighborhood: company.address?.neighborhood || "",
+        city: company.address?.city || "",
+        state: company.address?.state || "",
+      },
+    } : null), [draft, company]);
+  const setFormData = (value) => setDraft(current => typeof value === "function" ? value(current ?? formData) : value);
   const [saving, setSaving] = useState(false);
   const [loadingCep, setLoadingCep] = useState(false);
   const [error, setError] = useState("");
@@ -57,27 +75,6 @@ export default function CompanyProfile() {
   };
 }, []);
 
-  useEffect(() => {
-    if (!company) return;
-
-    setFormData({
-      companyName: company.companyName || "",
-      phone: company.phone || "",
-      whatsapp: company.whatsapp || "",
-      categories: company.categories || [],
-      description: company.description || "",
-      instagram: company.instagram || "",
-      website: company.website || "",
-      address: {
-        zipCode: company.address?.zipCode || "",
-        street: company.address?.street || "",
-        number: company.address?.number || "",
-        neighborhood: company.address?.neighborhood || "",
-        city: company.address?.city || "",
-        state: company.address?.state || "",
-      },
-    });
-  }, [company]);
 
   const selectedCategoriesLabels = useMemo(() => {
     if (!formData?.categories) return [];
@@ -89,7 +86,7 @@ export default function CompanyProfile() {
 
       return category?.label || categoryValue;
     });
-  }, [formData?.categories]);
+  }, [formData]);
 
   const availableCategories = useMemo(() => {
   if (!formData?.categories) return [];
@@ -99,7 +96,7 @@ export default function CompanyProfile() {
       (category) => !formData.categories.includes(category.value)
     )
     .sort((a, b) => a.label.localeCompare(b.label));
-}, [formData?.categories]);
+}, [formData]);
 
   const isDirty = useMemo(() => {
     if (!company || !formData) return false;
@@ -144,19 +141,6 @@ export default function CompanyProfile() {
         [name]: value,
       },
     }));
-  };
-
-  const handleCategoryChange = (categoryValue) => {
-    setFormData((prev) => {
-      const alreadySelected = prev.categories.includes(categoryValue);
-
-      return {
-        ...prev,
-        categories: alreadySelected
-          ? prev.categories.filter((category) => category !== categoryValue)
-          : [...prev.categories, categoryValue],
-      };
-    });
   };
 
   const handleAddCategory = (categoryValue) => {
@@ -281,6 +265,7 @@ export default function CompanyProfile() {
       const validatedData = updateCompanySchema.parse(formData);
 
       await saveCompany(validatedData);
+      setDraft(null);
 
       setSuccessMessage("Perfil atualizado com sucesso.");
     } catch (err) {
@@ -327,9 +312,9 @@ export default function CompanyProfile() {
 
       <section className="max-w-6xl mx-auto px-6 pt-8">
         <div className="relative h-[220px] rounded-2xl overflow-hidden bg-[#111111] border border-white/10 flex items-center justify-center">
-          {company?.coverImageUrl?.url ? (
+          {getMediaUrl(company?.coverImageUrl) ? (
             <img
-              src={company.coverImageUrl.url}
+              src={getMediaUrl(company.coverImageUrl)}
               alt="Capa da empresa"
               className="w-full h-full object-cover"
             />
@@ -352,7 +337,7 @@ export default function CompanyProfile() {
             className="hidden"
           />
 
-          {company?.coverImageUrl?.url && (
+          {getMediaUrl(company?.coverImageUrl) && (
             <label
               htmlFor="cover-upload"
               className="absolute right-5 bottom-5 cursor-pointer rounded-lg bg-black/70 border border-[#C39F20]/40 px-4 py-2 text-sm text-[#C39F20]"
@@ -365,9 +350,9 @@ export default function CompanyProfile() {
         <div className="relative -mt-10 flex items-end justify-between px-6">
           <div className="flex items-end gap-5">
             <div className="relative w-[96px] h-[96px] rounded-full border-2 border-[#C39F20] bg-black overflow-hidden flex items-center justify-center">
-              {company?.logoUrl?.url ? (
+              {getMediaUrl(company?.logoUrl) ? (
                 <img
-                  src={company.logoUrl.url}
+                  src={getMediaUrl(company.logoUrl)}
                   alt="Logo da empresa"
                   className="w-full h-full object-cover"
                 />
@@ -586,7 +571,7 @@ export default function CompanyProfile() {
             />
           </FormGroup>
 
-          <FormGroup label="WhatsApp">
+          <FormGroup label="WhatsApp comercial para solicitações de orçamento">
             <input
               name="whatsapp"
               value={formData.whatsapp}
@@ -662,16 +647,6 @@ function SectionTitle({ title }) {
   );
 }
 
-function FormGroup({ label, children, className = "" }) {
-  return (
-    <label className={`block ${className}`}>
-      <span className="block text-xs text-gray-500 mb-2">
-        {label}
-      </span>
-      {children}
-    </label>
-  );
-}
 
 const inputClass =
   "w-full min-h-[36px] border border-[#C39F20] rounded-[20px] px-3 text-sm text-white outline-none focus:border-[#C39F20]";

@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { getReviewSummary } from "../../services/social/socialService";
+import { getMediaUrl } from "../../utils/mediaUrl";
 import { Link } from "react-router-dom";
 import {
   ClipboardText,
@@ -8,7 +11,7 @@ import {
   WhatsappLogo,
 } from "@phosphor-icons/react";
 
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../hooks/useAuth";
 import { useCompany } from "../../hooks/useCompany";
 import { useProducts } from "../../hooks/useProducts";
 import CompanyHeader from "../../components/layout/CompanyHeader";
@@ -19,6 +22,8 @@ export default function CompanyDashboard() {
   const { company, loadingCompany } = useCompany(authUser?.uid);
   const { products, loadingProducts } = useProducts(authUser?.uid);
 
+  const [reviews,setReviews]=useState(null);
+  useEffect(()=>{let active=true;if(authUser?.uid)getReviewSummary(authUser.uid).then(data=>{if(active)setReviews(data);}).catch(()=>{if(active)setReviews(null);});return()=>{active=false;};},[authUser?.uid]);
   const isLoading = loadingCompany || loadingProducts;
 
   return (
@@ -62,8 +67,8 @@ export default function CompanyDashboard() {
               <DashboardCard
                 icon={<Star size={28} />}
                 title="Avaliação média"
-                value={company?.ratingAverage || 0}
-                description={`${company?.totalReviews || 0} avaliações recebidas.`}
+                value={reviews?.average?.toFixed(1) || "—"}
+                description={reviews ? `${reviews.total} avaliações recebidas.` : "Avaliações indisponíveis."}
               />
 
               <DashboardCard
@@ -173,11 +178,11 @@ function ProfileStatus({ company, products }) {
     },
     {
       label: "Logo da empresa cadastrada",
-      completed: !!company?.logoUrl?.url,
+      completed: !!getMediaUrl(company?.logoUrl),
     },
     {
       label: "Capa da empresa cadastrada",
-      completed: !!company?.coverImageUrl?.url,
+      completed: !!getMediaUrl(company?.coverImageUrl),
     },
     {
       label: "Endereço cadastrado",

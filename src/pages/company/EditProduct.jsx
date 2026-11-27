@@ -1,9 +1,11 @@
+import { getMediaUrl } from "../../utils/mediaUrl";
+import FormGroup from "../../components/common/FormGroup";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ZodError } from "zod";
 import { ArrowLeft, FloppyDisk, Plus, X } from "@phosphor-icons/react";
 
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../hooks/useAuth";
 import { useCompany } from "../../hooks/useCompany";
 import {
   getProductById,
@@ -225,13 +227,13 @@ export default function EditProduct() {
     }));
   };
 
-  const handleRemoveExistingImage = (publicId) => {
+  const handleRemoveExistingImage = (url) => {
     setFormData((prev) => ({
       ...prev,
       media: {
         ...prev.media,
         images: prev.media.images.filter(
-          (image) => image.publicId !== publicId
+          (image) => getMediaUrl(image) !== url
         ),
       },
     }));
@@ -571,18 +573,18 @@ export default function EditProduct() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {formData.media.images.map((image) => (
                 <div
-                  key={image.publicId}
+                  key={getMediaUrl(image)}
                   className="relative overflow-hidden rounded-2xl border border-[#C39F20]/20"
                 >
                   <img
-                    src={image.url}
+                    src={getMediaUrl(image)}
                     alt=""
                     className="w-full h-[180px] object-cover"
                   />
 
                   <button
                     type="button"
-                    onClick={() => handleRemoveExistingImage(image.publicId)}
+                    onClick={() => handleRemoveExistingImage(getMediaUrl(image))}
                     className="absolute top-2 right-2 w-8 h-8 rounded-full bg-red-500 text-white font-bold hover:bg-red-600 transition"
                   >
                     ×
@@ -749,14 +751,5 @@ function SectionTitle({ title }) {
       </span>
       <div className="h-px flex-1 bg-[#C39F20]/20" />
     </div>
-  );
-}
-
-function FormGroup({ label, children, className = "" }) {
-  return (
-    <label className={`block ${className}`}>
-      <span className="block text-xs text-gray-500 mb-2">{label}</span>
-      {children}
-    </label>
   );
 }

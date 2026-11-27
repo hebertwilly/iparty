@@ -37,7 +37,7 @@ export default function Footer() {
             </Link>
 
             <Link
-              to="/login-empresa"
+              to="/login"
               className="text-white hover:text-[#C39F20] transition"
             >
               Para Empresas

@@ -1,7 +1,9 @@
+import ConfirmDialog from "../../components/common/ConfirmDialog";
+import { getMediaUrl } from "../../utils/mediaUrl";
 import { useState } from "react";
 import { Eye, Plus, Trash } from "@phosphor-icons/react";
 
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../hooks/useAuth";
 import { useCompany } from "../../hooks/useCompany";
 import { uploadImage } from "../../services/media/cloudinaryService";
 import { MEDIA_LIMITS } from "../../utils/constants/mediaLimits";
@@ -18,10 +20,12 @@ export default function CompanyGallery() {
     deleteGalleryImage,
   } = useCompany(authUser?.uid);
 
+  const [deleteKey, setDeleteKey] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
 
-  const gallery = company?.gallery || [];
+  const gallery = Array.isArray(company?.gallery) ? company.gallery.filter(getMediaUrl) : [];
 
   const handleImageSelection = async (event) => {
     const files = Array.from(event.target.files);
@@ -69,20 +73,12 @@ export default function CompanyGallery() {
     }
   };
 
-  const handleDelete = async (publicId) => {
-    const confirmed = window.confirm(
-      "Tem certeza que deseja remover esta imagem da galeria?"
-    );
-
-    if (!confirmed) return;
-
-    try {
-      setError("");
-      await deleteGalleryImage(publicId);
-    } catch (err) {
-      console.error(err);
-      setError("Não foi possível remover a imagem.");
-    }
+  const handleDelete = key => setDeleteKey(key);
+  const confirmDelete = async () => {
+    setDeleting(true); setError("");
+    try { await deleteGalleryImage(deleteKey); setDeleteKey(null); }
+    catch { setError("Não foi possível remover a imagem."); }
+    finally { setDeleting(false); }
   };
 
   if (loadingCompany) {
@@ -173,7 +169,7 @@ export default function CompanyGallery() {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
             {gallery.map((image) => (
               <GalleryItem
-                key={image.publicId}
+                key={image.publicId || getMediaUrl(image)}
                 image={image}
                 onDelete={handleDelete}
               />
@@ -181,6 +177,7 @@ export default function CompanyGallery() {
           </div>
         )}
       </section>
+      <ConfirmDialog open={deleteKey !== null} busy={deleting} title="Remover imagem da galeria?" message="A imagem será desvinculada da galeria da empresa. Deseja continuar?" onCancel={() => setDeleteKey(null)} onConfirm={confirmDelete} />
     </main>
   );
 }
@@ -189,14 +186,14 @@ function GalleryItem({ image, onDelete }) {
   return (
     <div className="group relative aspect-square overflow-hidden bg-[#181818]">
       <img
-        src={image.url}
+        src={getMediaUrl(image)}
         alt="Imagem da galeria"
         className="w-full h-full object-cover transition group-hover:scale-105"
       />
 
-      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/60 transition flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100">
+      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/60 transition flex items-center justify-center gap-3 opacity-100 sm:opacity-0 group-hover:opacity-100 focus-within:opacity-100">
         <a
-          href={image.url}
+          href={getMediaUrl(image)}
           target="_blank"
           rel="noreferrer"
           className="w-10 h-10 rounded-full bg-black/70 border border-[#C39F20]/40 text-[#C39F20] flex items-center justify-center"
@@ -207,7 +204,7 @@ function GalleryItem({ image, onDelete }) {
 
         <button
           type="button"
-          onClick={() => onDelete(image.publicId)}
+          onClick={() => onDelete(image.publicId || getMediaUrl(image))}
           className="w-10 h-10 rounded-full bg-black/70 border border-red-500/40 text-red-400 flex items-center justify-center cursor-pointer"
           title="Excluir"
         >

@@ -1,14 +1,15 @@
+import { getMediaUrl } from "../../utils/mediaUrl";
+import ConfirmDialog from "../../components/common/ConfirmDialog";
 import { Link } from "react-router-dom";
 import { useMemo, useState } from "react";
 import {
   Plus,
   PencilSimple,
-  Eye,
   Trash,
   Power,
 } from "@phosphor-icons/react";
 
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../hooks/useAuth";
 import { useProducts } from "../../hooks/useProducts";
 import CompanyHeader from "../../components/layout/CompanyHeader";
 import { COMPANY_CATEGORIES } from "../../utils/constants/companyCategories";
@@ -82,6 +83,7 @@ export default function CompanyProducts() {
           </Link>
         </div>
 
+        <input type="search" aria-label="Pesquisar produtos" placeholder="Pesquisar produto" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} className="mb-6 w-full rounded-xl border border-[#C39F20]/50 bg-black p-3 text-white md:hidden" />
         {productsError && (
           <div className="mb-6 rounded-lg border border-red-500/40 bg-red-500/10 text-red-400 px-4 py-3 text-sm">
             {productsError}
@@ -91,11 +93,11 @@ export default function CompanyProducts() {
         {filteredProducts.length === 0 ? (
           <div className="border border-white/10 rounded-2xl p-10 text-center">
             <h2 className="text-xl font-bold mb-3">
-              Nenhum produto cadastrado
+              {products.length ? "Nenhum resultado encontrado" : "Nenhum produto cadastrado"}
             </h2>
 
             <p className="text-gray-400 mb-6">
-              Cadastre seu primeiro serviço ou produto.
+              {products.length ? "Ajuste a pesquisa para encontrar seus produtos." : "Cadastre seu primeiro serviço ou produto."}
             </p>
 
             <Link
@@ -124,21 +126,21 @@ export default function CompanyProducts() {
 }
 
 function ProductListItem({ product, onToggleStatus, onDelete }) {
-  const imageUrl = product.media?.images?.[0]?.url;
-
-  const handleDelete = async () => {
-    const confirmed = window.confirm(
-      "Tem certeza que deseja excluir este produto/serviço?"
-    );
-
-    if (!confirmed) return;
-
-    await onDelete(product.id);
+  const [confirming, setConfirming] = useState(false);
+  const [actionError, setActionError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const imageUrl = getMediaUrl(product.media?.images?.[0]);
+  const runAction = async action => {
+    setBusy(true); setActionError("");
+    try { await action(); } catch { setActionError("Não foi possível concluir a ação. Tente novamente."); }
+    finally { setBusy(false); }
   };
 
+  const handleDelete = async () => { await runAction(() => onDelete(product.id)); setConfirming(false); };
+
   return (
-    <article className="bg-[#0F0F0F] border border-[#C39F20]/40 rounded-xl overflow-hidden flex items-center min-h-[132px]">
-      <div className="w-[132px] h-[132px] bg-[#252525] shrink-0">
+    <article className="bg-[#0F0F0F] border border-[#C39F20]/40 rounded-xl overflow-hidden flex flex-col sm:flex-row items-center min-h-[132px]">
+      <div className="w-full h-40 sm:w-[132px] sm:h-[132px] bg-[#252525] shrink-0">
         {imageUrl ? (
           <img
             src={imageUrl}
@@ -148,7 +150,7 @@ function ProductListItem({ product, onToggleStatus, onDelete }) {
         ) : null}
       </div>
 
-      <div className="flex-1 px-5 py-4 flex items-center justify-between gap-6">
+      <div className="flex-1 min-w-0 w-full px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-3 mb-2">
             <h3 className="text-lg font-bold truncate">
@@ -194,7 +196,7 @@ function ProductListItem({ product, onToggleStatus, onDelete }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link
             to={`/empresa/produtos/${product.id}/editar`}
             className="h-9 px-4 border border-[#C39F20]/30 rounded-lg text-sm flex items-center justify-center gap-2 hover:bg-[#C39F20] hover:text-black transition"
@@ -205,7 +207,8 @@ function ProductListItem({ product, onToggleStatus, onDelete }) {
 
           <button
             type="button"
-            onClick={() => onToggleStatus(product.id, !product.isActive)}
+            disabled={busy}
+            onClick={() => runAction(() => onToggleStatus(product.id, !product.isActive))}
             className={`h-9 px-4 cursor-pointer border rounded-lg text-sm flex items-center justify-center gap-2 transition ${
               product.isActive
                 ? "border-yellow-500/40 text-yellow-400 hover:bg-yellow-500 hover:text-black"
@@ -218,14 +221,17 @@ function ProductListItem({ product, onToggleStatus, onDelete }) {
 
           <button
             type="button"
-            onClick={handleDelete}
+            disabled={busy}
+            onClick={() => setConfirming(true)}
             className="h-9 px-4 cursor-pointer border border-red-500/40 text-red-400 rounded-lg text-sm flex items-center justify-center gap-2 hover:bg-red-500 hover:text-white transition"
           >
             <Trash size={15} />
             Excluir
           </button>
         </div>
+        {actionError && <p role="alert" className="text-sm text-red-300">{actionError}</p>}
       </div>
+      <ConfirmDialog open={confirming} busy={busy} title="Excluir produto ou serviço?" message="O anúncio será removido do catálogo. Deseja continuar?" onCancel={() => setConfirming(false)} onConfirm={handleDelete} />
     </article>
   );
 }

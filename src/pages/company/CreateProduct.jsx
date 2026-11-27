@@ -1,3 +1,4 @@
+import FormGroup from "../../components/common/FormGroup";
 import { useMemo, useRef, useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
@@ -8,7 +9,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../hooks/useAuth";
 import { useCompany } from "../../hooks/useCompany";
 import { createProduct } from "../../services/products/productService";
 import { createProductSchema } from "../../schemas/productSchema";
@@ -729,14 +730,5 @@ function SectionTitle({ title }) {
 
       <div className="h-px flex-1 bg-[#C39F20]/20" />
     </div>
-  );
-}
-
-function FormGroup({ label, children, className = "" }) {
-  return (
-    <label className={`block ${className}`}>
-      <span className="block text-xs text-gray-500 mb-2">{label}</span>
-      {children}
-    </label>
   );
 }

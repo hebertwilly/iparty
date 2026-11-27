@@ -8,27 +8,27 @@ import {
 const steps = [
   {
     icon: UserCirclePlus,
-    title: "Cadastre-se",
+    title: "Explore",
     description:
-      "Primeiro passo na I party é criar sua conta, para ter acesso aos serviços e empresas",
+      "Encontre empresas e serviços para sua festa sem precisar criar uma conta.",
   },
   {
     icon: MagnifyingGlass,
     title: "Pesquise",
     description:
-      "Após ter acesso a plataforma você poderá pesquisar por diversos serviços relacionados a festas e eventos",
+      "Pesquise serviços e compare os perfis das empresas.",
   },
   {
     icon: Handshake,
     title: "Feche negócio",
     description:
-      "Através da I party você poderá selecionar os serviços que precisa e enviar o pedido para a empresa e fechar negócio",
+      "Selecione os serviços e abra o WhatsApp com uma mensagem pronta. Você decide quando enviar.",
   },
   {
     icon: Star,
-    title: "Avaliação",
+    title: "Combine detalhes",
     description:
-      "Avalie e comente sobre a experiência que teve com a empresa que contratou. isso ajuda a ranquear as melhores empresas.",
+      "Converse diretamente com a empresa para combinar data, disponibilidade e valores.",
   },
 ];
 

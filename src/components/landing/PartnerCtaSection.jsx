@@ -28,9 +28,9 @@ const steps = [
   },
   {
     icon: Star,
-    title: "Avaliação",
+    title: "Portfólio",
     description:
-      "Seja avaliado pelos clientes e passe segurança para novas vendas e trabalhos",
+      "Mostre os eventos que sua empresa já realizou e apresente seu trabalho a novos clientes",
   },
 ];
 

@@ -1,0 +1,269 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function isCompany() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'company';
+    }
+    function validAddress(address) {
+      return address is map
+        && address.keys().hasAll(['zipCode', 'street', 'number', 'neighborhood', 'city', 'state'])
+        && address.keys().hasOnly(['zipCode', 'street', 'number', 'neighborhood', 'city', 'state', 'country'])
+        && address.zipCode is string && address.street is string
+        && address.number is string && address.neighborhood is string
+        && address.city is string && address.state is string
+        && (!address.keys().hasAny(['country']) || address.country is string);
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+    function companyPath(id) {
+      return /databases/$(database)/documents/companies/$(id);
+    }
+    function profilePath(id) {
+      return /databases/$(database)/documents/companies/$(id)/private/profile;
+    }
+    function productPath(id) {
+      return /databases/$(database)/documents/products/$(id);
+    }
+    function detailsPath(id) {
+      return /databases/$(database)/documents/products/$(id)/private/details;
+    }
+    function companyRoleAfter(id) {
+      return getAfter(userPath(id)).data.role == 'company';
+    }
+    function ownsCompany(id) {
+      return isSelf(id) && isCompany() && get(companyPath(id)).data.ownerId == id;
+    }
+    function published(data) {
+      return data.catalogVersion == 1 && data.isActive == true;
+    }
+    function activeCompany(id) {
+      return published(get(companyPath(id)).data);
+    }
+    function validLocation(address) {
+      return address.city is string && address.city.size() <= 120
+        && address.state is string && address.state.size() <= 2;
+    }
+    function sameLocation(a, b) {
+      return a.city == b.city && a.state == b.state;
+    }
+    function validCategories(items) {
+      return items is list && items.size() > 0 && items.size() <= 32 && items.hasOnly([
+        'buffet', 'decoracao', 'fotografia', 'filmagem', 'dj', 'banda', 'cantor', 'cerimonialista',
+        'assessoria-eventos', 'espaco-eventos', 'chacara', 'salao-festas', 'som-iluminacao', 'painel-led',
+        'bartender', 'garcom', 'doces-bolos', 'lembrancinhas', 'convites-papelaria', 'locacao-brinquedos',
+        'animacao-infantil', 'locacao-moveis', 'locacao-utensilios', 'seguranca', 'recepcionista',
+        'transporte', 'fogos', 'cabine-fotos', 'totem-fotografico', 'maquiagem', 'penteado', 'outros'
+      ]);
+    }
+    function validUrl(url) {
+      return url is string && url.size() <= 2048 && url.matches('https?://[^ ]+');
+    }
+    function validUrls(items, max) {
+      return items is list && items.size() <= max
+        && (items.size() == 0 || joinedUrlsAreValid(items));
+    }
+    function joinedUrlsAreValid(items) {
+      let joined = items.join('|');
+      return joined.split('[|]') == items
+        && joined.matches('https?://[^| ]+([|]https?://[^| ]+)*');
+    }
+    function validCompany(data) {
+      return data.keys().hasOnly([
+          'uid', 'ownerId', 'catalogVersion', 'companyName', 'slug', 'whatsapp', 'categories',
+          'address', 'description', 'instagram', 'website', 'logoUrl', 'coverImageUrl',
+          'gallery', 'isActive', 'createdAt', 'updatedAt'
+        ])
+        && data.catalogVersion == 1 && data.isActive is bool && data.createdAt is timestamp
+        && data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 120
+        && data.slug is string && data.slug.size() > 0 && data.slug.size() <= 200
+        && data.whatsapp is string && data.whatsapp.matches('[0-9+(). -]{0,24}')
+        && validCategories(data.categories)
+        && data.address is map && data.address.keys().hasOnly(['city', 'state']) && validLocation(data.address)
+        && data.description is string && data.description.size() <= 1000
+        && data.instagram is string && data.instagram.size() <= 500
+        && data.website is string && data.website.size() <= 500
+        && (data.logoUrl == '' || validUrl(data.logoUrl))
+        && (data.coverImageUrl == '' || validUrl(data.coverImageUrl))
+        && validUrls(data.gallery, 30) && data.updatedAt == request.time;
+    }
+    function validCompanyPrivate(data) {
+      return data.keys().hasOnly(['cnpj', 'email', 'phone', 'address', 'updatedAt', 'legacy', 'metrics', 'ratingAverage', 'totalReviews'])
+        && data.cnpj is string && data.cnpj.size() <= 24
+        && data.email is string && data.email.size() <= 254
+        && data.phone is string && data.phone.size() <= 24
+        && validAddress(data.address) && validLocation(data.address)
+        && data.updatedAt == request.time;
+    }
+    function validProduct(data) {
+      return data.keys().hasOnly([
+          'companyId', 'catalogVersion', 'title', 'description', 'categories', 'pricing',
+          'media', 'isActive', 'createdAt', 'updatedAt'
+        ])
+        && data.catalogVersion == 1 && data.isActive is bool && data.createdAt is timestamp
+        && data.companyId is string
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 200
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 5000
+        && validCategories(data.categories)
+        && data.pricing is map && data.pricing.keys().hasOnly(['showPrice', 'value', 'label'])
+        && data.pricing.showPrice is bool && data.pricing.label is string && data.pricing.label.size() <= 120
+        && ((data.pricing.showPrice && data.pricing.value is number && data.pricing.value > 0)
+          || (!data.pricing.showPrice && data.pricing.value == null && data.pricing.label == ''))
+        && data.media is map && data.media.keys().hasOnly(['images', 'videos'])
+        && validUrls(data.media.images, 5) && validUrls(data.media.videos, 2)
+        && data.updatedAt == request.time;
+    }
+    function validProductPrivate(data) {
+      return data.keys().hasOnly(['pricingNotes', 'pricingLabel', 'availability', 'updatedAt', 'legacy'])
+        && data.pricingNotes is string && data.pricingNotes.size() <= 1000
+        && data.pricingLabel is string && data.pricingLabel.size() <= 120
+        && data.availability is map
+        && data.availability.keys().hasOnly(['requiresBookingDate', 'unavailableDates'])
+        && data.availability.requiresBookingDate is bool
+        && data.availability.unavailableDates is list && data.availability.unavailableDates.size() <= 366
+        && data.updatedAt == request.time;
+    }
+
+    match /users/{uid} {
+      allow get: if isSelf(uid);
+      allow list, delete: if false;
+      allow create: if isSelf(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role in ['client', 'company']
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && ((request.resource.data.role == 'client'
+          && request.resource.data.keys().hasAll([
+            'uid', 'role', 'fullName', 'email', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'uid', 'role', 'fullName', 'phone', 'email', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.fullName is string
+          && (!request.resource.data.keys().hasAny(['phone']) || request.resource.data.phone is string))
+        || (request.resource.data.role == 'company'
+          && request.resource.data.keys().hasAll([
+            'uid', 'role', 'displayName', 'phone', 'email', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'uid', 'role', 'displayName', 'phone', 'email', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() >= 2 && request.resource.data.displayName.size() <= 120
+          && request.resource.data.phone is string && request.resource.data.phone.size() <= 24
+          && !exists(companyPath(uid))
+          && getAfter(companyPath(uid)).data.ownerId == uid
+          && getAfter(companyPath(uid)).data.createdAt == request.time));
+      allow update: if isSelf(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['fullName', 'displayName', 'phone', 'address', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && (!request.resource.data.keys().hasAny(['phone']) || request.resource.data.phone is string)
+        && ((resource.data.role == 'client'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['fullName', 'phone', 'address', 'updatedAt'])
+          && request.resource.data.fullName is string
+          && (!request.resource.data.keys().hasAny(['address']) || request.resource.data.address == null || validAddress(request.resource.data.address)))
+          || (resource.data.role == 'company'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['displayName', 'phone', 'updatedAt'])
+          && request.resource.data.displayName is string));
+    }
+
+
+    match /companies/{companyId} {
+      allow get: if (isSelf(companyId) && (resource == null || ownsCompany(companyId)))
+        || published(resource.data);
+      allow list: if published(resource.data);
+      allow create: if isSelf(companyId) && companyRoleAfter(companyId)
+        && request.resource.data.ownerId == companyId && request.resource.data.uid == companyId
+        && request.resource.data.slug == 'empresa~' + companyId
+        && request.resource.data.isActive == true && request.resource.data.createdAt == request.time
+        && getAfter(profilePath(companyId)).data.updatedAt == request.time
+        && validCompany(request.resource.data);
+      allow update: if ownsCompany(companyId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'companyName', 'whatsapp', 'categories', 'address', 'description', 'instagram',
+          'website', 'logoUrl', 'coverImageUrl', 'gallery', 'updatedAt'
+        ])
+        && validCompany(request.resource.data)
+        && sameLocation(request.resource.data.address, getAfter(profilePath(companyId)).data.address);
+      allow delete: if false;
+
+      match /private/profile {
+        allow get: if ownsCompany(companyId);
+        allow create: if isSelf(companyId) && companyRoleAfter(companyId)
+          && !exists(companyPath(companyId))
+          && getAfter(companyPath(companyId)).data.ownerId == companyId
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.cnpj.matches('[0-9./-]{14,18}')
+          && request.resource.data.phone.matches('[0-9+(). -]{10,24}')
+          && request.resource.data.keys().hasOnly(['cnpj', 'email', 'phone', 'address', 'updatedAt'])
+          && validCompanyPrivate(request.resource.data)
+          && sameLocation(getAfter(companyPath(companyId)).data.address, request.resource.data.address);
+        allow update: if ownsCompany(companyId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone', 'address', 'updatedAt'])
+          && validCompanyPrivate(request.resource.data)
+          && sameLocation(getAfter(companyPath(companyId)).data.address, request.resource.data.address);
+      }
+    }
+
+    match /products/{productId} {
+      allow get, list: if ownsCompany(resource.data.companyId)
+        || (published(resource.data) && activeCompany(resource.data.companyId));
+      allow create: if ownsCompany(request.resource.data.companyId)
+        && get(companyPath(request.resource.data.companyId)).data.catalogVersion == 1
+        && request.resource.data.createdAt == request.time
+        && getAfter(detailsPath(productId)).data.updatedAt == request.time
+        && validProduct(request.resource.data);
+      allow update: if ownsCompany(resource.data.companyId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'description', 'categories', 'pricing', 'media', 'isActive', 'updatedAt'
+        ])
+        && existsAfter(detailsPath(productId)) && validProduct(request.resource.data);
+      allow delete: if ownsCompany(resource.data.companyId) && !existsAfter(detailsPath(productId));
+
+      match /private/details {
+        allow get: if ownsCompany(get(productPath(productId)).data.companyId);
+        allow create: if !exists(productPath(productId))
+          && ownsCompany(getAfter(productPath(productId)).data.companyId)
+          && !request.resource.data.keys().hasAny(['legacy'])
+          && validProductPrivate(request.resource.data);
+        allow update: if ownsCompany(get(productPath(productId)).data.companyId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['pricingNotes', 'pricingLabel', 'availability', 'updatedAt'])
+          && existsAfter(productPath(productId)) && validProductPrivate(request.resource.data);
+        allow delete: if ownsCompany(get(productPath(productId)).data.companyId)
+          && !existsAfter(productPath(productId));
+      }
+    }
+
+    function clientUser() { return signedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'client'; }
+    match /favorites/{favoriteId} {
+      allow get: if signedIn() && (resource == null || resource.data.uid == request.auth.uid);
+      allow list: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if clientUser() && request.resource.data.keys().hasOnly(['uid','companyId','createdAt']) && request.resource.data.keys().hasAll(['uid','companyId','createdAt']) && request.resource.data.uid == request.auth.uid && request.resource.data.companyId is string && favoriteId == request.resource.data.companyId + '_' + request.auth.uid && request.resource.data.createdAt == request.time && activeCompany(request.resource.data.companyId);
+      allow update: if false;
+      allow delete: if clientUser() && resource.data.uid == request.auth.uid;
+    }
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if clientUser() && request.resource.data.keys().hasOnly(['uid','companyId','rating','comment','updatedAt']) && request.resource.data.keys().hasAll(['uid','companyId','rating','comment','updatedAt']) && request.resource.data.uid == request.auth.uid && request.resource.data.companyId is string && reviewId == request.resource.data.companyId + '_' + request.auth.uid && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5 && request.resource.data.comment is string && request.resource.data.comment.size() <= 500 && request.resource.data.updatedAt == request.time && activeCompany(request.resource.data.companyId);
+      allow update: if clientUser() && resource.data.uid == request.auth.uid && request.resource.data.uid == resource.data.uid && request.resource.data.companyId == resource.data.companyId && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','comment','updatedAt']) && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5 && request.resource.data.comment is string && request.resource.data.comment.size() <= 500 && request.resource.data.updatedAt == request.time && activeCompany(resource.data.companyId);
+      allow delete: if clientUser() && resource.data.uid == request.auth.uid;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

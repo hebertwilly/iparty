@@ -1,6 +1,9 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Link, Routes, Route, useLocation } from "react-router-dom";
 import LandingPage from "../pages/public/LandingPage";
+import RouteErrorBoundary from "./RouteErrorBoundary";
+import AuthGuard from "./guards/AuthGuard";
+import { useAuth } from "../hooks/useAuth";
 const ForgotPassword = lazy(() => import("../pages/public/ForgotPassword"));
 const Login = lazy(() => import("../pages/public/Login"));
 const RegisterClient = lazy(() => import("../pages/public/RegisterClient"));
@@ -15,11 +18,15 @@ const CompanyProducts = lazy(() => import("../pages/company/CompanyProducts"));
 const CreateProduct = lazy(() => import("../pages/company/CreateProduct"));
 const CompanyGallery = lazy(() => import("../pages/company/CompanyGallery"));
 const EditProduct = lazy(() => import("../pages/company/EditProduct"));
-import AuthGuard from "./guards/AuthGuard";
-
 export default function AppRoutes() {
+  return <BrowserRouter><RouteContent /></BrowserRouter>;
+}
+
+function RouteContent() {
+  const { key } = useLocation();
+  const { profileModuleUnavailable } = useAuth();
   return (
-    <BrowserRouter>
+    <RouteErrorBoundary locationKey={key} profileModuleUnavailable={profileModuleUnavailable}>
       <Suspense fallback={<main role="status" className="flex min-h-screen items-center justify-center bg-black text-[#D4AF37]">Carregando página...</main>}>
       <Routes>
         {/* Rotas públicas */}
@@ -98,9 +105,9 @@ export default function AppRoutes() {
           }
         />
 
-        <Route path="*" element={<main className="min-h-screen bg-black p-10 text-white"><h1>Página não encontrada</h1><a className="text-[#D4AF37] underline" href="/explorar">Explorar empresas</a></main>} />
+        <Route path="*" element={<main className="min-h-screen bg-black p-10 text-white"><h1>Página não encontrada</h1><Link className="text-[#D4AF37] underline" to="/explorar">Explorar empresas</Link></main>} />
       </Routes>
       </Suspense>
-    </BrowserRouter>
+    </RouteErrorBoundary>
   );
 }

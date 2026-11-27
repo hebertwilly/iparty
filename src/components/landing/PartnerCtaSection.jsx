@@ -18,7 +18,7 @@ export default function PartnerSection() {
             <li><Check aria-hidden="true" /> Apresente os eventos do seu portfólio</li>
             <li><Check aria-hidden="true" /> Receba contatos pelo WhatsApp</li>
           </ul>
-          <Link to="/cadastro/empresa" reloadDocument className="landing-button landing-button-gold">
+          <Link to="/cadastro/empresa" className="landing-button landing-button-gold">
             Cadastrar minha empresa <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
         </div>

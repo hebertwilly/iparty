@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
 
 import logo from "../../assets/images/logo.png";
+import BrandLink from "../../components/layout/BrandLink";
 
 import { login } from "../../services/auth/authService";
 import { useAuth } from "../../hooks/useAuth";
@@ -74,9 +75,9 @@ export default function Login() {
   return (
     <main className="min-h-screen bg-black text-white px-4 py-6">
       <header className="iparty-container h-[66px] rounded-2xl bg-[linear-gradient(90deg,#282828_0%,#282828_76%,#C39F20_100%)] flex items-center justify-between px-8">
-        <Link to="/">
+        <BrandLink>
           <img src={logo} alt="I Party" className="h-10 object-contain" />
-        </Link>
+        </BrandLink>
 
         <div className="hidden md:flex items-center gap-8">
           <span className="font-bold text-white">

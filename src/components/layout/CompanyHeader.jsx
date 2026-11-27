@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   MagnifyingGlass,
   SignOut,
@@ -10,6 +11,7 @@ import {
 
 import logo from "../../assets/images/logo.png";
 import { useAuth } from "../../hooks/useAuth";
+import BrandLink from "./BrandLink";
 
 export default function CompanyHeader({
   searchValue = "",
@@ -18,19 +20,30 @@ export default function CompanyHeader({
   showSearch = true,
 }) {
   const { logout } = useAuth();
+  const navigate = useNavigate();
+  const [logoutError, setLogoutError] = useState("");
+
+  async function signOut() {
+    try {
+      await logout();
+      navigate("/explorar", { replace: true });
+    } catch {
+      setLogoutError("Não foi possível sair. Tente novamente.");
+    }
+  }
 
   return (
     <header className="bg-[#0F0F0F] border-b border-[#C39F20]/10 px-5 py-5 flex flex-col gap-4 items-center justify-between md:h-[118px] md:flex-row md:px-14 md:py-0">
       <div className="flex items-center gap-10">
         <div className="flex items-center gap-5">
 
-          <Link to="/empresa/dashboard">
+          <BrandLink>
             <img
               src={logo}
               alt="I Party"
               className="h-9 w-auto shrink-0 object-contain sm:h-10"
             />
-          </Link>
+          </BrandLink>
         </div>
 
         {showSearch && (
@@ -79,7 +92,7 @@ export default function CompanyHeader({
 
         <button
           type="button"
-          onClick={logout}
+          onClick={signOut}
           className="text-[#C39F20] cursor-pointer hover:opacity-70 transition"
           title="Sair"
         >
@@ -87,6 +100,7 @@ export default function CompanyHeader({
         </button>
 
       </nav>
+      {logoutError && <p role="alert" className="text-sm text-red-300">{logoutError}</p>}
     </header>
   );
 }

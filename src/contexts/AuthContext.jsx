@@ -3,7 +3,15 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "../firebase/auth";
 import { AuthContext } from "./authContext";
 import { logout as logoutService } from "../services/auth/authService";
-const getUserById = async uid => (await import("../services/users/userService")).getUserById(uid);
+
+class ProfileModuleError extends Error {}
+
+async function getUserById(uid) {
+  const service = await import("../services/users/userService").catch(cause => {
+    throw new ProfileModuleError("Falha ao carregar o módulo de perfil.", { cause });
+  });
+  return service.getUserById(uid);
+}
 
 export function AuthProvider({ children }) {
   const generation = useRef(0);
@@ -31,8 +39,11 @@ export function AuthProvider({ children }) {
           setSession({ authUser: { uid: user.uid, email: user.email, emailVerified: user.emailVerified }, userData: profile, loadingAuth: false });
         }
       } catch (error) {
-        console.error("Erro ao carregar perfil autenticado:", error.code);
-        if (active && current === generation.current) setSession({ authUser: null, userData: null, loadingAuth: false });
+        const profileModuleUnavailable = error instanceof ProfileModuleError;
+        console.error("Erro ao carregar perfil autenticado:", error.code || error.name);
+        if (active && current === generation.current) {
+          setSession({ authUser: null, userData: null, loadingAuth: false, profileModuleUnavailable });
+        }
       }
     });
     return () => { active = false; generation.current += 1; unsubscribe(); };

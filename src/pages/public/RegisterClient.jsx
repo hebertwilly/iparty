@@ -1,6 +1,7 @@
 import { useAuth } from "../../hooks/useAuth";
 
 import logo from "../../assets/images/logo.png";
+import BrandLink from "../../components/layout/BrandLink";
 import Input from "../../components/common/Input";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -79,9 +80,9 @@ export default function RegisterClient() {
     <main className="min-h-screen bg-black text-white px-4 py-6">
       <header className="iparty-container h-[66px] rounded-2xl bg-[linear-gradient(90deg,#282828_0%,#282828_76%,#C39F20_100%)] flex items-center justify-between gap-3 px-3 sm:px-8">
         <div className="flex min-w-0 items-center gap-3 sm:gap-10">
-          <Link to="/">
+          <BrandLink>
             <img src={logo} alt="I Party" className="h-7 sm:h-10 object-contain" />
-          </Link>
+          </BrandLink>
 
           <Link
             to="/cadastro/empresa"

@@ -20,10 +20,10 @@ export default function HeroSection() {
             De buffets a DJs, descubra empresas perto de você e reúna os serviços que seu evento precisa em um só lugar.
           </p>
           <div className="landing-hero-actions landing-hero-enter">
-            <Link to="/explorar" reloadDocument className="landing-button landing-button-gold">
+            <Link to="/explorar" className="landing-button landing-button-gold">
               Explorar empresas <ArrowRight size={20} aria-hidden="true" />
             </Link>
-            <Link to="/cadastro/empresa" reloadDocument className="landing-button landing-button-outline">
+            <Link to="/cadastro/empresa" className="landing-button landing-button-outline">
               Cadastrar minha empresa <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </div>

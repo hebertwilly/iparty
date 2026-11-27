@@ -22,6 +22,21 @@ O roteiro executa lint, unitários, regras, cadastro de cliente, jornada empresa
 
 Para verificar offline um backup existente sem alterá-lo, execute `node scripts/validate-production-snapshot.mjs <diretório> <projeto>`. Essa verificação avalia os documentos do snapshot. A validação dos papéis exige um inventário Firestore atual e está no roteiro de publicação.
 
+## Regressão de navegação e carregamento de rotas
+
+| Caso e classificação | Comportamento esperado e falha observada | Evidência, causa e correção |
+|---|---|---|
+| NAV-01 — regressão de publicação | Navegação interna para Favoritos e recuperação de falha sem perda da sessão. O Chrome exibiu tela branca e erro de tipo MIME ao tentar importar a rota. | Antes do ajuste, `/assets/Favorites-C182CY8N.js` devolvia HTTP 200 com o HTML da SPA e cache de uma hora. O chunk vigente devolvia JavaScript. Uma sessão pode continuar usando o grafo do build anterior enquanto o rewrite amplo substitui o arquivo ausente pelo HTML. As rotas continuam usando `React.lazy` e `Suspense` e agora têm uma tela de recuperação com atualização manual. A falha no módulo auxiliar do perfil também usa a tela de recuperação. |
+| NAV-02 — navegação por perfil | O logo deve abrir a Landing Page para o visitante, a exploração para o cliente e o painel para a empresa. | Links fixos para `/` em cabeçalhos públicos e de cliente ignoravam o perfil. O componente compartilhado usa o AuthContext, aguarda a restauração da sessão e navega pelo React Router. O cabeçalho empresarial usa a mesma regra. |
+| NAV-03 — usabilidade de conta | O controle de perfil do cliente deve abrir ações úteis por clique, toque e teclado. | O ícone apontava para a página inicial do cliente, que também pode ser a página atual, e o roteador não possui uma tela cadastral de cliente. **Meu perfil** agora abre opções de exploração, carrinho e saída. Escape fecha o menu e devolve o foco. |
+| NAV-04 — acesso direto a Favoritos | Um cliente autenticado deve abrir Favoritos pelo cabeçalho em desktop e mobile. | O acesso dependia do menu geral ou do perfil público. O atalho com coração abre a rota protegida existente e aparece somente para o perfil cliente. |
+
+No Hosting, a SPA recebe rewrite em caminhos de navegação sem extensão. O HTML solicita revalidação, os arquivos com hash recebem cache imutável e os JS e CSS ausentes recebem 404. O Emulador do Hosting confirmou os status e cabeçalhos para a raiz, rotas diretas e arquivos. Para esta transição, o pacote inclui também os arquivos com hash do release imediatamente anterior, conferidos com o Hosting antes do build. Uma aba que já esteja em uma versão mais antiga e sem a tela de recuperação pode precisar de uma atualização manual. [Firebase Hosting](https://firebase.google.com/docs/hosting/full-config) · [Vite](https://vite.dev/guide/build.html)
+
+A suíte `tests/navigation.browser.test.js` cobre os três perfis, fluxos internos, acessos diretos e restauração de sessão. Também injeta uma resposta HTML no chunk de Favoritos e no módulo do perfil para validar a recuperação e a ausência de recarregamento automático. Para o teste de publicação em sessão aberta, mantenha um cliente autenticado no build anterior e abra Favoritos na mesma aba após a troca de release. Use apenas contas sintéticas em produção.
+
+**Resultado local de NAV-01 a NAV-04.** Aprovados no Chrome com a localização sintética e Firebase Emulator. As quatro verificações de navegação passaram, assim como as dez regressões de Landing Page e autenticação, os 12 testes unitários, cinco testes de regras e um teste de cadastro de cliente. ESLint e build de produção passaram.
+
 ## Massa sintética para o Capítulo 5 do TCC
 
 O povoamento `tcc5-v1` é uma atividade complementar de preparação dos testes. Ele usa as coleções atuais, com `catalogVersion: 1`, empresas ativas identificadas pelo UID, slugs no formato `empresa~<uid>`, produtos vinculados por `companyId` e chaves sociais `<companyId>_<uid>`. Dados administrativos ficam em `companies/{uid}/private/profile` e `products/{id}/private/details`. A montagem usa as categorias vigentes e os schemas de cadastro e produto. Os e-mails usam `example.test` e os dados de contato, CEP e CNPJ são marcadores fictícios. Os contatos comerciais usam DDD 00. Evite tentar contato pelo WhatsApp.

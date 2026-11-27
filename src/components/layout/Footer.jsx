@@ -12,10 +12,10 @@ export default function Footer() {
             <p>O marketplace de fornecedores para festas e eventos.</p>
           </div>
           <nav aria-label="Rodapé">
-            <Link to="/explorar" reloadDocument>Explorar empresas <ArrowUpRight size={14} aria-hidden="true" /></Link>
-            <Link to="/login" reloadDocument>Entrar</Link>
-            <Link to="/cadastro/cliente" reloadDocument>Criar conta</Link>
-            <Link to="/cadastro/empresa" reloadDocument>Cadastrar empresa</Link>
+            <Link to="/explorar">Explorar empresas <ArrowUpRight size={14} aria-hidden="true" /></Link>
+            <Link to="/login">Entrar</Link>
+            <Link to="/cadastro/cliente">Criar conta</Link>
+            <Link to="/cadastro/empresa">Cadastrar empresa</Link>
           </nav>
         </div>
         <div className="landing-footer-end">

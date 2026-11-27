@@ -19,7 +19,7 @@ export default function CategoriesSection() {
             <p className="landing-kicker">Categorias</p>
             <h2 id="landing-categories-title">O que o seu evento precisa?</h2>
           </div>
-          <Link to="/explorar" reloadDocument className="landing-text-link">
+          <Link to="/explorar" className="landing-text-link">
             Ver catálogo <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
         </div>

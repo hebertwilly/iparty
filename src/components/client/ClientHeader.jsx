@@ -1,45 +1,61 @@
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { List, MagnifyingGlass, ShoppingCart, User, X } from "@phosphor-icons/react";
+import { Heart, List, MagnifyingGlass, ShoppingCart, User, X } from "@phosphor-icons/react";
 import logo from "../../assets/images/logo.png";
 import { useAuth } from "../../hooks/useAuth";
 import { useCart } from "../../hooks/useCart";
+import BrandLink from "../layout/BrandLink";
 
 export default function ClientHeader({
   search = "",
   onSearchChange,
   searchLabel = "Pesquisar empresas",
 }) {
-  const { authUser, role, logout } = useAuth();
+  const { authUser, role, loadingAuth, logout } = useAuth();
   const navigate = useNavigate();
   const [logoutError, setLogoutError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountTrigger = useRef(null);
+  const accountId = useId();
   const { items } = useCart();
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
+  async function signOut() {
+    setLogoutError("");
+    try {
+      await logout();
+      setMenuOpen(false);
+      setAccountOpen(false);
+      navigate("/explorar", { replace: true });
+    } catch {
+      setLogoutError("Não foi possível sair. Tente novamente.");
+    }
+  }
+
   return (
     <header className="w-full border-b border-white/10 bg-[#090909] text-white">
-      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-5 px-5 py-5 sm:px-8 lg:py-7">
+      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-2 px-4 py-5 sm:gap-5 sm:px-8 lg:py-7">
         {/* Menu e logo */}
         <div className="flex shrink-0 items-center gap-3">
           <button
             type="button"
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((prev) => !prev)}
+            onClick={() => { setAccountOpen(false); setMenuOpen((prev) => !prev); }}
             className="text-[#C39F20]"
           >
             {menuOpen ? <X size={30} /> : <List size={30} />}
           </button>
 
-          <Link to="/">
+          <BrandLink>
             <img
               src={logo}
               alt="IParty"
               className="h-8 w-auto object-contain sm:h-12"
             />
-          </Link>
+          </BrandLink>
         </div>
 
         {/* Pesquisa */}
@@ -60,7 +76,12 @@ export default function ClientHeader({
 
         }
         {/* Carrinho e conta */}
-        <div className="flex items-center gap-4 rounded-2xl bg-black px-3 py-3 text-[#C39F20] sm:min-w-[200px] sm:justify-center">
+        <div className="flex items-center gap-2 rounded-2xl bg-black px-2 py-3 text-[#C39F20] sm:min-w-[200px] sm:justify-center sm:gap-4 sm:px-3">
+          {role === "client" && (
+            <Link to="/favoritos" aria-label="Favoritos" title="Favoritos" className="grid min-h-9 min-w-9 place-items-center rounded-md focus-visible:outline-2 focus-visible:outline-[#D4AF37]">
+              <Heart size={26} aria-hidden="true" />
+            </Link>
+          )}
           <Link
             to="/carrinho"
             aria-label={`Carrinho, ${cartCount} itens`}
@@ -71,14 +92,34 @@ export default function ClientHeader({
             {cartCount > 0 && <span className="absolute -right-3 -top-3 min-w-5 rounded-full bg-[#C39F20] px-1 text-center text-xs font-bold text-black">{cartCount}</span>}
           </Link>
 
-          <Link
-            to={authUser ? role === "company" ? "/empresa/dashboard" : "/cliente/dashboard" : "/login"}
-            aria-label="Minha conta"
-            title="Minha conta"
-            className="text-2xl"
-          >
-            <User size={27} aria-hidden="true" />
-          </Link>
+          {role === "client" ? (
+            <div className="relative" onKeyDown={event => {
+              if (event.key === "Escape" && accountOpen) {
+                setAccountOpen(false);
+                accountTrigger.current?.focus();
+              }
+            }}>
+              <button ref={accountTrigger} type="button" aria-label="Meu perfil" title="Meu perfil"
+                aria-expanded={accountOpen} aria-controls={accountId}
+                className="grid min-h-9 min-w-9 place-items-center rounded-md focus-visible:outline-2 focus-visible:outline-[#D4AF37]"
+                onClick={() => { setMenuOpen(false); setAccountOpen(value => !value); }}>
+                <User size={27} aria-hidden="true" />
+              </button>
+              <nav id={accountId} aria-label="Minha conta" hidden={!accountOpen}
+                className="absolute right-0 top-full z-30 mt-2 min-w-52 rounded-xl border border-white/20 bg-[#111111] p-2 text-sm">
+                <Link to="/explorar" className="block rounded-lg px-3 py-2 hover:bg-white/10" onClick={() => setAccountOpen(false)}>Explorar empresas</Link>
+                <Link to="/carrinho" className="block rounded-lg px-3 py-2 hover:bg-white/10" onClick={() => setAccountOpen(false)}>Meu carrinho</Link>
+                <button type="button" className="w-full rounded-lg px-3 py-2 text-left hover:bg-white/10" onClick={signOut}>Sair</button>
+              </nav>
+            </div>
+          ) : loadingAuth ? (
+            <span aria-busy="true"><User size={27} aria-hidden="true" /></span>
+          ) : (
+            <Link to={role === "company" ? "/empresa/dashboard" : "/login"} aria-label="Minha conta"
+              title="Minha conta" className="text-2xl">
+              <User size={27} aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </div>
 
@@ -107,14 +148,10 @@ export default function ClientHeader({
           >
             Explorar empresas
           </Link>
-          {role === "client" && <Link to="/favoritos" className="ml-6 text-sm text-[#D4AF37]">Favoritos</Link>}
-          {authUser && <button type="button" className="ml-6 text-sm text-[#D4AF37]" onClick={async () => {
-            try { await logout(); setMenuOpen(false); navigate("/login"); }
-            catch { setLogoutError("Não foi possível sair. Tente novamente."); }
-          }}>Sair</button>}
-          {logoutError && <p role="alert" className="mt-2 text-sm text-red-300">{logoutError}</p>}
+          {authUser && <button type="button" className="ml-6 text-sm text-[#D4AF37]" onClick={signOut}>Sair</button>}
         </nav>
       )}
+      {logoutError && <p role="alert" className="px-6 pb-3 text-sm text-red-300">{logoutError}</p>}
     </header>
   );
 }

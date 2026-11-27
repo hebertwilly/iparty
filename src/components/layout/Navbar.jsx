@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ArrowUpRight, List, X } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import logo from "../../assets/images/logo.png";
+import BrandLink from "./BrandLink";
 
 const sections = [
   ["categorias", "Categorias"],
@@ -32,21 +33,21 @@ export default function Navbar({ activeSection }) {
   return (
     <header className="landing-header" onKeyDown={onKeyDown}>
       <div className="landing-header-inner">
-        <Link to="/" className="landing-brand" onClick={close} aria-label="IParty, início">
+        <BrandLink className="landing-brand" onClick={close} aria-label="IParty, início">
           <img src={logo} alt="" width="120" height="31" />
-        </Link>
+        </BrandLink>
         <nav className="landing-desktop-nav" aria-label="Navegação principal">
           <div className="landing-header-actions">
-            <Link to="/login" className="landing-button landing-register iparty-auth-button iparty-auth-button--outline" reloadDocument>Entrar</Link>
-            <Link to="/cadastro/cliente" className="iparty-auth-link" reloadDocument>Criar conta</Link>
+            <Link to="/login" className="landing-button landing-register iparty-auth-button iparty-auth-button--outline">Entrar</Link>
+            <Link to="/cadastro/cliente" className="iparty-auth-link">Criar conta</Link>
           </div>
           <div className="landing-header-sections">
-            <Link to="/explorar" reloadDocument>Explorar empresas</Link>
+            <Link to="/explorar">Explorar empresas</Link>
             <SectionLinks activeSection={activeSection} />
           </div>
           <div className="landing-header-company">
-            <Link to="/login" className="iparty-auth-link" reloadDocument>Login empresa</Link>
-            <Link to="/cadastro/empresa" className="landing-button landing-register iparty-auth-button" reloadDocument>
+            <Link to="/login" className="iparty-auth-link">Login empresa</Link>
+            <Link to="/cadastro/empresa" className="landing-button landing-register iparty-auth-button">
               Criar conta empresa <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           </div>
@@ -66,11 +67,11 @@ export default function Navbar({ activeSection }) {
       <nav id="landing-mobile-nav" className="landing-mobile-nav" aria-label="Navegação principal" inert={!open} data-open={open}>
         <div className="landing-mobile-clip">
           <div className="landing-shell landing-mobile-links">
-            <Link to="/explorar" reloadDocument onClick={close}>Explorar empresas <ArrowUpRight size={18} aria-hidden="true" /></Link>
+            <Link to="/explorar" onClick={close}>Explorar empresas <ArrowUpRight size={18} aria-hidden="true" /></Link>
             <SectionLinks activeSection={activeSection} onClose={close} />
-            <Link to="/login" className="iparty-auth-button iparty-auth-button--outline" reloadDocument onClick={close}>Entrar</Link>
-            <Link to="/cadastro/cliente" className="iparty-auth-link" reloadDocument onClick={close}>Criar conta</Link>
-            <Link to="/cadastro/empresa" className="iparty-auth-button" reloadDocument onClick={close}>Criar conta empresa</Link>
+            <Link to="/login" className="iparty-auth-button iparty-auth-button--outline" onClick={close}>Entrar</Link>
+            <Link to="/cadastro/cliente" className="iparty-auth-link" onClick={close}>Criar conta</Link>
+            <Link to="/cadastro/empresa" className="iparty-auth-button" onClick={close}>Criar conta empresa</Link>
           </div>
         </div>
       </nav>

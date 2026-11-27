@@ -1,0 +1,13 @@
+# Simulation scaffold. Add fault-injection scenarios under each mock, e.g.:
+#   scenarios:
+#     - overrides:
+#         conditions:
+#           latency: { delay_ms: 500 }
+# Then serve it with: postman simulation run <this file>
+
+simulation: iparty-upload
+routing: path
+mocks:
+  - name: Cloudinary upload - contrato mínimo consumido pelo IParty
+    routeKey: cloudinary
+    path: ../mocks/cloudinary/config.yaml

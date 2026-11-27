@@ -1,0 +1,41 @@
+purpose:
+  stands_in_for: Upload unsigned do Cloudinary, somente a operação consumida pelo frontend.
+  unblocks: Testes locais do service de imagens e da persistência Firebase sem gravar mídia real.
+assumptions:
+  - id: upload-response-fields
+    status: supported
+    claim: A operação de upload documentada oferece secure_url e public_id; são os campos consumidos pelo IParty.
+    reason: O contrato oficial e o service concordam nesses campos; o mock modela somente esse subconjunto.
+    verification: Em 2026-11-14 foram lidos a referência oficial e o service. O teste do service enviou multipart file/upload_preset e recebeu 200 do mock; a jornada dos services persistiu o resultado no emulador. Em 2026-11-24 e 2026-11-25, a jornada dos services passou novamente no Firebase Emulator Suite e o mock registrou 200 para o upload multipart. Em 2026-11-26, a jornada passou no Firebase Emulator após a publicação do Hosting e o mock registrou um POST multipart de upload com HTTP 200 (`local-release-2026-11-26`).
+    source: https://cloudinary.com/documentation/image_upload_api_reference#upload; postman/specs/cloudinary-upload.yaml; functions/media.integration.test.js; functions/services.integration.test.js; tests/services.integration.test.js
+    updated_at: '2026-11-26'
+  - id: error-preserves-app-state
+    status: supported
+    claim: Nos cenários locais executados, o service rejeita erro JSON de upload e arquivo com tipo inválido.
+    reason: O teste observou rejeição com mensagem e o mock registrou a resposta 400; não houve escrita Cloudinary.
+    verification: media.integration.test.js aprovado em 2026-11-14 e em 2026-11-24, com respostas 200 e 400 de upload registradas pelo mock nas duas execuções. Em 2026-11-25, o teste confirmou novamente o upload simulado e a rejeição da falha injetada.
+    source: docs/evidencias/upload-http-resumo.json; docs/evidencias/upload-simulado.log
+    updated_at: '2026-11-25'
+  - id: real-provider-preset
+    status: unknown
+    claim: O preset e as permissões do Cloudinary real aceitam os uploads do MVP com limites adequados.
+    reason: O provedor real não foi chamado; a imagem de retorno é fixture estática e não comprova transformação, armazenamento, cota ou autorização.
+    verification: Não executada no provedor. A CLI Postman não tinha conta; busca por mock de proprietário foi omitida. O mock foi gerado do contrato mínimo e ajustado localmente.
+    source: postman/mocks/cloudinary/default.js; src/services/media/cloudinaryService.js
+    updated_at: '2026-11-14'
+  - id: browser-file-selection
+    status: unknown
+    claim: A jornada visual completa de seleção de arquivo e upload está operacional neste navegador.
+    reason: setFiles continuou recusado após configuração informada pelo usuário, e a integração posteriormente passou a timeout.
+    verification: Tentativas em 2026-11-14 não concluíram seleção; não declarar aprovação visual.
+    source: docs/relatorio-final-mvp.md
+    updated_at: '2026-11-14'
+fingerprints:
+  - id: local-review-2026-11-14
+    date: '2026-11-14'
+    commit: working-tree-with-preexisting-user-changes
+    cli: Postman CLI 1.74.0, local run only, no-history
+  - id: local-release-2026-11-26
+    date: '2026-11-26'
+    commit: 21c1ea32b6a21a65f283cbcb6fdc696b05047c45 (working tree com alterações locais)
+    cli: Postman CLI 1.74.0, local run only, no-history

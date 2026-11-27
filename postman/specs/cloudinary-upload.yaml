@@ -1,0 +1,39 @@
+openapi: 3.0.3
+info:
+  title: Cloudinary upload - contrato mínimo consumido pelo IParty
+  version: 1.0.0
+  description: Modelo local limitado aos campos do upload unsigned usados no frontend. Fonte https://cloudinary.com/documentation/image_upload_api_reference#upload. Não comprova preset, transformações ou permissões reais.
+servers:
+  - url: https://api.cloudinary.com
+paths:
+  /v1_1/demo/image/upload:
+    post:
+      operationId: uploadImage
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, upload_preset]
+              properties:
+                file: { type: string, format: binary }
+                upload_preset: { type: string }
+      responses:
+        '200':
+          description: Campos consumidos pelo frontend
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  secure_url: { type: string }
+                  public_id: { type: string }
+              example:
+                secure_url: http://127.0.0.1:5173/src/assets/images/logo.png
+                public_id: iparty-demo-image
+        '400':
+          description: Upload inválido
+          content:
+            application/json:
+              example: { error: { message: "Upload inválido" } }

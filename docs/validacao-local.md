@@ -37,6 +37,10 @@ A suíte `tests/navigation.browser.test.js` cobre os três perfis, fluxos intern
 
 **Resultado local de NAV-01 a NAV-04.** Aprovados no Chrome com a localização sintética e Firebase Emulator. As quatro verificações de navegação passaram, assim como as dez regressões de Landing Page e autenticação, os 12 testes unitários, cinco testes de regras e um teste de cadastro de cliente. ESLint e build de produção passaram.
 
+**Resultado em produção de NAV-01 a NAV-04.** Aprovados no Chrome desktop e mobile no release de Hosting `355b19e7d087ab2c`, gerado a partir do commit `f198761`. Os quatro testes passaram com contas sintéticas, com gravações do cliente bloqueadas no teste. Confirmei login, logout, retorno à exploração, painel empresarial, Favoritos, Meu perfil e restauração da sessão após atualizar. Os dois cenários de falha simulada confirmaram a recuperação manual.
+
+Em uma aba real autenticada antes da publicação, o navegador manteve `index-BV1DEo0s.js`, carregou o chunk anterior de Favoritos com status 200 e abriu a lista sem recarregar. O novo HTML passou a apontar para `index-CIEajMO0.js`. Foram conferidos por hash 79 arquivos e 12 rotas responderam com o HTML revalidável. O chunk originalmente reportado, `Favorites-C182CY8N.js`, e um CSS inexistente retornaram 404 em produção. O teste da aba anterior registrou zero service workers. Os relatórios técnicos ficam fora do Git em `.tools/iparty-nav-open-tab-report.json` e `.tools/iparty-nav-hosting-report.json`.
+
 ## Massa sintética para o Capítulo 5 do TCC
 
 O povoamento `tcc5-v1` é uma atividade complementar de preparação dos testes. Ele usa as coleções atuais, com `catalogVersion: 1`, empresas ativas identificadas pelo UID, slugs no formato `empresa~<uid>`, produtos vinculados por `companyId` e chaves sociais `<companyId>_<uid>`. Dados administrativos ficam em `companies/{uid}/private/profile` e `products/{id}/private/details`. A montagem usa as categorias vigentes e os schemas de cadastro e produto. Os e-mails usam `example.test` e os dados de contato, CEP e CNPJ são marcadores fictícios. Os contatos comerciais usam DDD 00. Evite tentar contato pelo WhatsApp.

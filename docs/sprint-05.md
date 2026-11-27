@@ -91,3 +91,11 @@ O carrossel usa no máximo nove imagens: três por página no desktop e uma por 
 - Migração **somente no emulador**: simulação com 3 mudanças previstas, aplicação com 3 e repetição idempotente com 0. Backups e relatórios locais foram gravados em `backups/`, ignorado pelo Git.
 - Falhas intermediárias corrigidas: asserção que esperava erro em inglês no teste callable e fixture persistida entre execuções de regras. Os testes foram reexecutados e passaram. `PERMISSION_DENIED` para ações proibidas era esperado; avisos de metadados do Admin SDK não foram fatais.
 - Pendentes para ativação: comparar regras com as implantadas, testar dados legados e índices reais, validar Functions com Node 22 (emulador usou Node 24), fazer backup externo, obter aprovações de infraestrutura/faturamento/publicação, planejar corte e executar migração real somente após autorização. A segurança de produção continua **não verificada**.
+
+## Navegação pública a partir da Landing Page — 27/11/2026
+
+A [melhoria complementar da Sprint 01](sprint-01.md#melhoria-complementar-da-landing-page--27112026) tornou a exploração sem cadastro a ação principal da página inicial. O cabeçalho, o hero, a seção de categorias e o rodapé encaminham o visitante para a rota pública existente `/explorar` (RF-28). O retorno usa o logotipo que já aponta para `/`.
+
+O ajuste foi feito na Landing Page. Os arquivos, o roteiro e os resultados da validação ficam no registro da Sprint 01. O vínculo entre as duas sprints documenta o percurso do visitante para o Capítulo 4.
+
+A [recuperação visual do cabeçalho na Sprint 01](sprint-01.md#recuperação-da-identidade-visual-do-cabeçalho-e-do-hero--27112026) manteve “Explorar empresas” apontando para `/explorar`, tanto na barra de desktop quanto no menu móvel.

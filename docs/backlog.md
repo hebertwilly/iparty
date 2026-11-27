@@ -129,8 +129,7 @@ Prioridades restantes: restabelecer inspeção do Firebase real; concluir seleç
 * Exibir galeria pública
 * Exibir produtos e serviços
 * Botão WhatsApp
-* Registro de visualizações de perfil
-* Registro de cliques no WhatsApp
+* Previsão histórica fora do MVP consolidado: registro de visualizações de perfil e de cliques no WhatsApp.
 
 ### Sprint 6 — Página Pública de Produtos e Serviços
 

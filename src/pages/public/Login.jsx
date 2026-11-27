@@ -85,30 +85,30 @@ export default function Login() {
 
           <Link
             to={`/cadastro/cliente${authSearch}`}
-            className="gold-text font-bold underline"
+            className="iparty-auth-button inline-flex min-h-9 items-center justify-center px-4 text-sm"
           >
             Conta cliente
           </Link>
 
           <Link
             to="/cadastro/empresa"
-            className="text-white font-bold underline hover:text-[#C39F20] transition"
+            className="iparty-auth-button iparty-auth-button--outline inline-flex min-h-9 items-center justify-center px-4 text-sm"
           >
             Conta empresa
           </Link>
         </div>
 
-        <div className="md:hidden flex items-center gap-4">
+        <div className="md:hidden ml-2 flex items-center gap-2 sm:gap-4">
           <Link
             to={`/cadastro/cliente${authSearch}`}
-            className="gold-text text-sm font-bold underline"
+            className="iparty-auth-button inline-flex min-h-9 items-center justify-center px-1.5 text-sm sm:px-3"
           >
             Cliente
           </Link>
 
           <Link
             to="/cadastro/empresa"
-            className="text-white text-sm font-bold underline"
+            className="iparty-auth-button iparty-auth-button--outline inline-flex min-h-9 items-center justify-center px-1.5 text-sm sm:px-3"
           >
             Empresa
           </Link>

@@ -145,7 +145,7 @@ export default function RegisterCompany() {
 
           <Link
             to="/cadastro/cliente"
-            className="gold-text font-bold text-sm md:text-base"
+            className="iparty-auth-button inline-flex min-h-9 items-center justify-center px-2 text-center text-sm leading-tight sm:px-4"
           >
             Quero criar conta cliente
           </Link>
@@ -158,7 +158,7 @@ export default function RegisterCompany() {
 
           <Link
             to="/login"
-            className="border-2 gold-border gold-text rounded-full px-8 py-2 font-bold hover:bg-[#C39F20] hover:text-black transition"
+            className="iparty-auth-button iparty-auth-button--outline border-2 px-8 py-2"
           >
             Entrar
           </Link>
@@ -166,7 +166,7 @@ export default function RegisterCompany() {
 
         <Link
           to="/login"
-          className="md:hidden border-2 gold-border gold-text rounded-full px-3 py-2 font-bold"
+          className="iparty-auth-button iparty-auth-button--outline md:hidden border-2 px-3 py-2"
         >
           Entrar
         </Link>

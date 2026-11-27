@@ -85,7 +85,7 @@ export default function RegisterClient() {
 
           <Link
             to="/cadastro/empresa"
-            className="gold-text font-bold text-sm md:text-base"
+            className="iparty-auth-button inline-flex min-h-9 items-center justify-center px-2 text-center text-sm sm:px-4"
           >
             Para Empresas
           </Link>
@@ -98,7 +98,7 @@ export default function RegisterClient() {
 
           <Link
             to={`/login${authSearch}`}
-            className="border-2 gold-border gold-text rounded-full px-8 py-2 font-bold hover:bg-[#C39F20] hover:text-black transition"
+            className="iparty-auth-button iparty-auth-button--outline border-2 px-8 py-2"
           >
             Entrar
           </Link>
@@ -106,7 +106,7 @@ export default function RegisterClient() {
 
         <Link
           to={`/login${authSearch}`}
-          className="md:hidden border-2 gold-border gold-text rounded-full px-3 py-2 font-bold"
+          className="iparty-auth-button iparty-auth-button--outline md:hidden border-2 px-3 py-2"
         >
           Entrar
         </Link>

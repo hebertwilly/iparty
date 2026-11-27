@@ -4,6 +4,12 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   font-family: "Roboto", sans-serif;
 }
@@ -47,4 +53,62 @@ body {
   font-size: clamp(1rem, 2vw, 1.5rem);
   font-weight: 900;
   text-transform: uppercase;
+}
+
+.iparty-auth-button {
+  border-radius: 9999px;
+  border-color: transparent;
+  background-color: #edc66b;
+  background-image: linear-gradient(110deg, #f7d986, #edc66b);
+  color: #1a1309;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+}
+
+.iparty-auth-button--outline {
+  background-color: #19150f;
+  background-image: none;
+  color: #faf7f1;
+  box-shadow: inset 0 0 0 1px #edc66b99;
+}
+
+.iparty-auth-link {
+  transition: color 180ms ease, text-decoration-color 180ms ease;
+}
+
+.iparty-auth-button:is(:enabled, :any-link):focus-visible,
+.iparty-auth-link:any-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #1a1309;
+}
+
+.iparty-auth-button:disabled {
+  background-image: none;
+  background-color: #ac965d;
+  color: #251c0e;
+  cursor: wait;
+}
+
+@media (hover: hover) {
+  .iparty-auth-button:is(:enabled, :any-link):hover {
+    box-shadow: inset 0 0 0 2rem #fff2;
+  }
+
+  .iparty-auth-button--outline:is(:enabled, :any-link):hover {
+    background-color: #382c1c;
+    box-shadow: inset 0 0 0 1px #edc66b;
+  }
+
+  .iparty-auth-link:hover {
+    color: #edc66b;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iparty-auth-button,
+  .iparty-auth-link {
+    transition: none;
+  }
 }

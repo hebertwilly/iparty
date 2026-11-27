@@ -1,51 +1,37 @@
+import { ArrowDown, ArrowRight, ArrowUpRight, Compass } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import heroImage from "../../assets/images/hero-party.jpg";
 
 export default function HeroSection() {
   return (
-    <section className="relative w-full">
-      <img
-        src={heroImage}
-        alt="Festa"
-        className="w-full h-[420px] sm:h-[520px] md:h-[610px] object-cover"
-      />
-
-      <div className="absolute inset-0 bg-black/35" />
-
-      <div className="absolute inset-0 flex items-start pt-[200px]">
-        <div className="w-[80%] max-w-[1290px] mx-auto">
-          <div className="max-w-[520px]">
-            <h1 className="text-[32px] sm:text-[40px] md:text-[48px] font-black leading-[1.15] text-white uppercase">
-              TUDO PARA SUA{" "}
-              <span className="bg-gradient-to-r from-[#FFFFFF] via-[#D7C079] to-[#C39F20] bg-clip-text text-transparent">
-                FESTA OU
-              </span>{" "}
-              EVENTO !
-            </h1>
-
-            <p className="mt-3 text-[14px] sm:text-[16px] text-white leading-snug max-w-[470px]">
-              A i party é um marketplace voltado para festas e eventos.
-              Aqui você vai encontrar os melhores fornecedores de
-              produtos e serviços para sua festa.
-            </p>
-
-            <Link to="/explorar" className="mt-6 inline-flex rounded-full bg-[#C39F20] px-7 py-3 font-bold text-black transition hover:bg-[#D4AF37]">
-              Explorar empresas
+    <section className="landing-hero" aria-labelledby="landing-title" data-section="">
+      <div className="landing-hero-art" aria-hidden="true">
+        <img src={heroImage} alt="" width="1440" height="617" fetchPriority="high" />
+        <div className="landing-hero-shade" />
+        <div className="landing-hero-light" />
+      </div>
+      <div className="landing-shell landing-hero-inner">
+        <div className="landing-hero-copy">
+          <p className="landing-kicker landing-hero-enter">Marketplace de festas e eventos</p>
+          <h1 id="landing-title" className="landing-hero-enter">
+            Encontre fornecedores<br className="landing-hero-break" /> para o seu <em>evento.</em>
+          </h1>
+          <p className="landing-hero-description landing-hero-enter">
+            De buffets a DJs, descubra empresas perto de você e reúna os serviços que seu evento precisa em um só lugar.
+          </p>
+          <div className="landing-hero-actions landing-hero-enter">
+            <Link to="/explorar" reloadDocument className="landing-button landing-button-gold">
+              Explorar empresas <ArrowRight size={20} aria-hidden="true" />
             </Link>
-
-            <button
-              type="button"
-              onClick={() =>
-                document.getElementById("como-funciona")?.scrollIntoView({
-                  behavior: "smooth",
-                })
-              }
-              className="mt-1 text-[14px] font-bold text-[#C39F20] hover:underline"
-            >
-              Saiba mais...
-            </button>
+            <Link to="/cadastro/empresa" reloadDocument className="landing-button landing-button-outline">
+              Cadastrar minha empresa <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
           </div>
+          <p className="landing-hero-note landing-hero-enter"><Compass size={18} aria-hidden="true" /> Explore o catálogo sem cadastro.</p>
         </div>
+        <a href="#categorias" className="landing-hero-scroll" aria-label="Rolar para categorias">
+          <ArrowDown size={20} aria-hidden="true" />
+        </a>
       </div>
     </section>
   );

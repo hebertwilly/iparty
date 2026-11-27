@@ -51,6 +51,8 @@ firebase-export-metadata.json
 /docs.rar
 /docs/*.rar
 /docs/prototypes/
+/seed-assets/
+/docs/seed-assests/
 
 # Evidências locais. Somente os resumos revisados são elegíveis para publicação.
 /docs/evidencias/**

@@ -24,6 +24,7 @@ const compareNames = (a, b) =>
 const reviewCount = (company) => Math.max(0, Number(company.totalReviews) || 0);
 
 const reviewGroup = (company) => {
+  if (company.totalReviews === null) return 3;
   const count = reviewCount(company);
   return count >= 5 ? 0 : count > 0 ? 1 : 2;
 };
@@ -43,6 +44,7 @@ export default function ClientHome() {
   const [companies, setCompanies] = useState([]);
   const [loadingCompanies, setLoadingCompanies] = useState(false);
   const [companiesError, setCompaniesError] = useState("");
+  const [reviewAttempt, setReviewAttempt] = useState(0);
 
   // Estados dos filtros
   const [search, setSearch] = useState("");
@@ -72,15 +74,13 @@ export default function ClientHome() {
               : selectedCategory,
         });
 
-        const summaries=await Promise.allSettled(result.map(company=>getReviewSummary(company.id)));
-        const withReviews=result.map((company,index)=>({...company,ratingAverage:summaries[index].status==="fulfilled"?summaries[index].value.average||0:0,totalReviews:summaries[index].status==="fulfilled"?summaries[index].value.total||0:0}));
+        const summaries = await Promise.allSettled(result.map(company => getReviewSummary(company.id)));
+        const withReviews = result.map((company, index) => {
+          const summary = summaries[index].value;
+          return { ...company, ratingAverage: summary?.average ?? null, totalReviews: summary?.total ?? null };
+        });
         if (!cancelled) {
           setCompanies(withReviews);
-          if (!withReviews.some((company) => reviewCount(company) > 0)) {
-            setSortBy((current) =>
-              current === "rating" ? "name-asc" : current
-            );
-          }
         }
       } catch (error) {
         console.error("Erro ao buscar empresas:", error);
@@ -103,7 +103,7 @@ export default function ClientHome() {
     return () => {
       cancelled = true;
     };
-  }, [location?.city, location?.state, selectedCategory]);
+  }, [location?.city, location?.state, selectedCategory, reviewAttempt]);
 
   // Filtra as empresas pelo nome pesquisado
   const filteredCompanies = useMemo(() => {
@@ -128,6 +128,7 @@ export default function ClientHome() {
   }, [companies, search]);
 
   const hasReviews = companies.some((company) => reviewCount(company) > 0);
+  const hasReviewErrors = filteredCompanies.some(company => company.totalReviews === null);
   const activeSortBy = sortBy === "rating" && !hasReviews ? "name-asc" : sortBy;
 
   const sortedCompanies = useMemo(() => {
@@ -136,7 +137,7 @@ export default function ClientHome() {
       if (activeSortBy === "rating") {
         const groupDifference = reviewGroup(a) - reviewGroup(b);
         if (groupDifference) return groupDifference;
-        if (reviewGroup(a) === 0) {
+        if (reviewCount(a) > 0) {
           const ratingDifference =
             (Number(b.ratingAverage) || 0) - (Number(a.ratingAverage) || 0);
           if (ratingDifference) return ratingDifference;
@@ -274,6 +275,15 @@ export default function ClientHome() {
                 {companiesError}
               </p>
             )}
+
+          {location?.state && !loadingCompanies && !companiesError && hasReviewErrors && (
+            <div className="mb-4 flex flex-wrap gap-2 text-amber-300">
+              <p role="alert">Não foi possível carregar todas as médias de avaliação.</p>
+              <button type="button" onClick={() => setReviewAttempt(value => value + 1)} className="underline">
+                Recarregar médias
+              </button>
+            </div>
+          )}
 
           {/* Nenhuma empresa encontrada */}
           {location?.state &&

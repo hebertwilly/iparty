@@ -6,16 +6,16 @@ assumptions:
     status: supported
     claim: A operação de upload documentada oferece secure_url e public_id; são os campos consumidos pelo IParty.
     reason: O contrato oficial e o service concordam nesses campos; o mock modela somente esse subconjunto.
-    verification: Em 2026-11-14 foram lidos a referência oficial e o service. O teste do service enviou multipart file/upload_preset e recebeu 200 do mock; a jornada dos services persistiu o resultado no emulador. Em 2026-11-24 e 2026-11-25, a jornada dos services passou novamente no Firebase Emulator Suite e o mock registrou 200 para o upload multipart. Em 2026-11-26, a jornada passou no Firebase Emulator após a publicação do Hosting e o mock registrou um POST multipart de upload com HTTP 200 (`local-release-2026-11-26`).
+    verification: Em 2026-11-14 foram lidos a referência oficial e o service. O teste do service enviou multipart file/upload_preset e recebeu 200 do mock; a jornada dos services persistiu o resultado no emulador. Em 2026-11-24 e 2026-11-25, a jornada dos services passou novamente no Firebase Emulator Suite e o mock registrou 200 para o upload multipart. Em 2026-11-26, a jornada passou no Firebase Emulator após a publicação do Hosting e o mock registrou um POST multipart de upload com HTTP 200 (`local-release-2026-11-26`). Em 2026-11-27, a regressão dos services repetiu o envio multipart e a persistência emulada.
     source: https://cloudinary.com/documentation/image_upload_api_reference#upload; postman/specs/cloudinary-upload.yaml; functions/media.integration.test.js; functions/services.integration.test.js; tests/services.integration.test.js
-    updated_at: '2026-11-26'
+    updated_at: '2026-11-27'
   - id: error-preserves-app-state
     status: supported
     claim: Nos cenários locais executados, o service rejeita erro JSON de upload e arquivo com tipo inválido.
     reason: O teste observou rejeição com mensagem e o mock registrou a resposta 400; não houve escrita Cloudinary.
-    verification: media.integration.test.js aprovado em 2026-11-14 e em 2026-11-24, com respostas 200 e 400 de upload registradas pelo mock nas duas execuções. Em 2026-11-25, o teste confirmou novamente o upload simulado e a rejeição da falha injetada.
+    verification: media.integration.test.js aprovado em 2026-11-14 e em 2026-11-24, com respostas 200 e 400 de upload registradas pelo mock nas duas execuções. Em 2026-11-25, o teste confirmou novamente o upload simulado e a rejeição da falha injetada. Em 2026-11-27, os testes de upload e dos serviços passaram com o mock local, que registrou 200 no envio multipart e 400 na falha injetada. A validação da consolidação confirmou ambos os status na CLI 1.74.0.
     source: docs/evidencias/upload-http-resumo.json; docs/evidencias/upload-simulado.log
-    updated_at: '2026-11-25'
+    updated_at: '2026-11-27'
   - id: real-provider-preset
     status: unknown
     claim: O preset e as permissões do Cloudinary real aceitam os uploads do MVP com limites adequados.

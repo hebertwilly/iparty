@@ -8,7 +8,6 @@ import {
   Star,
   Images,
   Storefront,
-  WhatsappLogo,
 } from "@phosphor-icons/react";
 
 import { useAuth } from "../../hooks/useAuth";
@@ -22,8 +21,23 @@ export default function CompanyDashboard() {
   const { company, loadingCompany } = useCompany(authUser?.uid);
   const { products, loadingProducts } = useProducts(authUser?.uid);
 
-  const [reviews,setReviews]=useState(null);
-  useEffect(()=>{let active=true;if(authUser?.uid)getReviewSummary(authUser.uid).then(data=>{if(active)setReviews(data);}).catch(()=>{if(active)setReviews(null);});return()=>{active=false;};},[authUser?.uid]);
+  const uid = authUser?.uid;
+  const [reviewResult, setReviewResult] = useState(null);
+  useEffect(() => {
+    if (!uid) return;
+    let active = true;
+    getReviewSummary(uid).then(
+      data => { if (active) setReviewResult({ uid, data }); },
+      () => { if (active) setReviewResult({ uid, failed: true }); },
+    );
+    return () => { active = false; };
+  }, [uid]);
+  const currentReviews = reviewResult?.uid === uid ? reviewResult : null;
+  const reviews = currentReviews?.data;
+  const reviewDescription = !currentReviews ? "Carregando avaliações..."
+    : currentReviews.failed ? "Não foi possível carregar as avaliações."
+    : reviews.total === 0 ? "Nenhuma avaliação recebida."
+    : reviews.total + " avaliações recebidas.";
   const isLoading = loadingCompany || loadingProducts;
 
   return (
@@ -67,8 +81,8 @@ export default function CompanyDashboard() {
               <DashboardCard
                 icon={<Star size={28} />}
                 title="Avaliação média"
-                value={reviews?.average?.toFixed(1) || "—"}
-                description={reviews ? `${reviews.total} avaliações recebidas.` : "Avaliações indisponíveis."}
+                value={reviews?.average?.toFixed(1)?.replace(".", ",") || "—"}
+                description={reviewDescription}
               />
 
               <DashboardCard
@@ -76,29 +90,6 @@ export default function CompanyDashboard() {
                 title="Categorias"
                 value={company?.categories?.length || 0}
                 description="Categorias vinculadas ao perfil."
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">
-              <DashboardCard
-                icon={<WhatsappLogo size={28} />}
-                title="Cliques no WhatsApp"
-                value={company?.metrics?.whatsappClicks || 0}
-                description="Cliques para orçamento na página pública."
-              />
-
-              <DashboardCard
-                icon={<Storefront size={28} />}
-                title="Visualizações do perfil"
-                value={company?.metrics?.profileViews || 0}
-                description="Visitas recebidas no perfil público."
-              />
-
-              <DashboardCard
-                icon={<ClipboardText size={28} />}
-                title="Solicitações"
-                value={company?.metrics?.quoteRequests || 0}
-                description="Solicitações de orçamento registradas."
               />
             </div>
 

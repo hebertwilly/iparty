@@ -26,6 +26,12 @@ Também foi preparada a estrutura para futuras métricas da plataforma:
 * Solicitações de orçamento;
 * Visualizações de produtos.
 
+**Ajuste complementar de finalização do MVP.** A inspeção do painel confirmou que os cartões de cliques no WhatsApp, visualizações do perfil e solicitações de orçamento apenas liam campos legados e exibiam zero na ausência deles. Como a coleta e a persistência desses eventos ficaram fora do escopo consolidado, a linha de cartões foi removida. O painel mantém os indicadores de produtos, galeria, avaliações e categorias. O orçamento continua pelo WhatsApp, e os campos legados foram preservados.
+
+O ajuste integra a consolidação da branch de desenvolvimento com as melhorias de navegação pública, interface de autenticação, favoritos, avaliações e roteiros de validação. As imagens originais, exportações e credenciais utilizadas nos testes permanecem locais. [Roteiro de validação](validacao-local.md)
+
+Passaram ESLint, build de produção, 12 testes unitários, 2 testes offline do povoamento, 5 testes de regras, 5 testes de integração e 12 testes no Chrome no ambiente local. As jornadas desktop e móvel confirmaram a ausência dos cartões e a preservação das avaliações e das ações do painel. A preparação da mensagem do WhatsApp foi exercitada com dados sintéticos.
+
 ---
 
 ## Perfil da Empresa

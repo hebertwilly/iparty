@@ -1,58 +1,26 @@
+import { ArrowUp, ArrowUpRight } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import logo from "../../assets/images/logo.png";
 
 export default function Footer() {
   return (
-    <footer className="w-full bg-black border-t border-white/10 mt-20">
-      <div className="iparty-container w-full py-12 flex flex-col items-start justify-start">
-        <div className="w-full flex flex-col lg:flex-row items-center justify-between gap-10">
-          {/* Logo */}
-          <div className="flex flex-col items-center lg:items-start gap-4">
-            <img
-              src={logo}
-              alt="I Party"
-              className="h-12 object-contain"
-            />
-
-            <p className="text-gray-400 text-sm text-center lg:text-left max-w-[300px]">
-              Marketplace especializado em conectar clientes e
-              empresas do segmento de festas e eventos.
-            </p>
+    <footer className="landing-footer">
+      <div className="landing-shell">
+        <div className="landing-footer-main">
+          <div>
+            <img src={logo} alt="IParty" width="120" height="31" />
+            <p>O marketplace de fornecedores para festas e eventos.</p>
           </div>
-
-          {/* Navegação */}
-          <div className="flex flex-wrap justify-center gap-8">
-            <Link
-              to="/login"
-              className="text-white hover:text-[#C39F20] transition"
-            >
-              Entrar
-            </Link>
-
-            <Link
-              to="/cadastro/cliente"
-              className="text-white hover:text-[#C39F20] transition"
-            >
-              Criar Conta
-            </Link>
-
-            <Link
-              to="/login"
-              className="text-white hover:text-[#C39F20] transition"
-            >
-              Para Empresas
-            </Link>
-          </div>
+          <nav aria-label="Rodapé">
+            <Link to="/explorar" reloadDocument>Explorar empresas <ArrowUpRight size={14} aria-hidden="true" /></Link>
+            <Link to="/login" reloadDocument>Entrar</Link>
+            <Link to="/cadastro/cliente" reloadDocument>Criar conta</Link>
+            <Link to="/cadastro/empresa" reloadDocument>Cadastrar empresa</Link>
+          </nav>
         </div>
-
-        <div className="mt-10 pt-6 text-center">
-          <p className="text-sm text-gray-500">
-            © {new Date().getFullYear()}{" "}
-            <span className="gold-text font-medium">
-              I Party
-            </span>
-            . Todos os direitos reservados.
-          </p>
+        <div className="landing-footer-end">
+          <p>© {new Date().getFullYear()} IParty</p>
+          <a href="#conteudo">Voltar ao início <ArrowUp size={15} aria-hidden="true" /></a>
         </div>
       </div>
     </footer>

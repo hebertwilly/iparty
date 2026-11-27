@@ -1,0 +1,29 @@
+# Requisitos Não Funcionais
+
+RNF-01: O sistema deve ser desenvolvido utilizando ReactJS.
+
+RNF-02: O sistema deve utilizar Firebase Authentication para autenticação.
+
+RNF-03: O sistema deve utilizar Cloud Firestore para persistência dos dados.
+
+RNF-04: O sistema deve utilizar Tailwind CSS para estilização.
+
+RNF-05: O sistema deve utilizar arquitetura baseada em Backend as a Service (BaaS).
+
+RNF-06: O sistema deve possuir interface responsiva para dispositivos móveis e desktops.
+
+RNF-07: O sistema deve validar os dados antes da persistência.
+
+RNF-08: O sistema deve utilizar a biblioteca Zod para validação dos formulários.
+
+RNF-09: O sistema deve armazenar imagens em serviço de armazenamento em nuvem.
+
+RNF-10: O sistema deve utilizar Cloudinary para gerenciamento de mídia.
+
+RNF-11: O sistema deve garantir unicidade dos slugs das empresas.
+
+RNF-12: O sistema deve impedir persistência de dados inválidos.
+
+RNF-13: O sistema deve manter integridade entre documentos relacionados.
+
+RNF-14: O sistema deve permitir escalabilidade horizontal através dos serviços gerenciados do Firebase.

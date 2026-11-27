@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-14",
+  "environment": "local emulators and HTTP stand-in only",
+  "node": "22.23.5",
+  "lint": {
+    "passed": true,
+    "errors": 0,
+    "warnings": 0
+  },
+  "build": {
+    "passed": true,
+    "warning": "JS chunk approximately 1 MB"
+  },
+  "tests": {
+    "unit": 13,
+    "rules": 7,
+    "functions": 3,
+    "migration": 1,
+    "upload": 1,
+    "frontendServices": 1,
+    "total": 26,
+    "failed": 0,
+    "skipped": 0
+  },
+  "production": {
+    "inspected": false,
+    "modified": false,
+    "backup": false,
+    "projectIdCandidate": "iparty-2c098",
+    "blockers": [
+      "Console access denied or nonexistent project",
+      "CLI not authenticated",
+      "specific deployment approval required"
+    ]
+  },
+  "browser": {
+    "executed": true,
+    "uploadSelectionPassed": false,
+    "deletionDialogOutcome": "unverified after timeout"
+  },
+  "references": [
+    "relatorio-final-mvp.md",
+    "plano-implantacao-mvp.md"
+  ]
+}

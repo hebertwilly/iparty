@@ -1,0 +1,53 @@
+[
+  {
+    "timestamp": "2026-11-14T17:20:12.273Z",
+    "method": "POST",
+    "path": "/__control/reset",
+    "status": 200,
+    "fileField": false,
+    "presetField": false
+  },
+  {
+    "timestamp": "2026-11-14T17:20:12.294Z",
+    "method": "POST",
+    "path": "/v1_1/demo/image/upload",
+    "status": 200,
+    "contentType": "multipart/form-data; boundary=----formdata-undici-050856594345",
+    "fileField": true,
+    "presetField": true
+  },
+  {
+    "timestamp": "2026-11-14T17:20:12.301Z",
+    "method": "POST",
+    "path": "/__control/fail",
+    "status": 200,
+    "fileField": false,
+    "presetField": false
+  },
+  {
+    "timestamp": "2026-11-14T17:20:12.308Z",
+    "method": "POST",
+    "path": "/v1_1/demo/image/upload",
+    "status": 400,
+    "contentType": "multipart/form-data; boundary=----formdata-undici-042630521411",
+    "fileField": true,
+    "presetField": true
+  },
+  {
+    "timestamp": "2026-11-14T17:20:12.313Z",
+    "method": "POST",
+    "path": "/__control/reset",
+    "status": 200,
+    "fileField": false,
+    "presetField": false
+  },
+  {
+    "timestamp": "2026-11-14T17:21:37.024Z",
+    "method": "POST",
+    "path": "/v1_1/demo/image/upload",
+    "status": 200,
+    "contentType": "multipart/form-data; boundary=----formdata-undici-091524868560",
+    "fileField": true,
+    "presetField": true
+  }
+]
